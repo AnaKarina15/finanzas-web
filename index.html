@@ -383,7 +383,7 @@ function welcome(){if(S.items.length||S.incomes.length)return'';
    <p class="hint" style="font-size:14px;line-height:1.6">Tu cuenta está vacía. Si tienes tu archivo de datos (<b>mis-datos.json</b>), tráelo y queda todo cargado:</p>
    <div class="acts" style="justify-content:flex-start"><button onclick="$('imp').click()">⬆ Traer mis datos</button></div>
    <p class="hint" style="font-size:14px;line-height:1.6">O empieza de cero: escribe tus ingresos en la pestaña <b>Ingresos</b> y tus gastos y deudas aquí en <b>Mes</b>.</p></section>`}
-function go(t){tab=t;render()}
+function go(t){tab=t;render();window.scrollTo(0,0)}
 function render(){['mes','anio','ing'].forEach(t=>$('tab-'+t).className=t===tab?'on':'');$('view').innerHTML=welcome()+(tab==='mes'?viewMes():tab==='anio'?viewAnio():viewIng())}
 
 // ---------- agregar / editar ----------
@@ -454,7 +454,7 @@ function pdf(){const t=buildPdf(lastRep),a=document.createElement('a');a.href=UR
 window.alCargarDatos=(d,u)=>{
   if(d&&Array.isArray(d.items)){S=d;S.incomes=S.incomes||[];S.paidIn=S.paidIn||{};S.pays=S.pays||{};S.items.forEach(x=>{if(!x.cat)x.cat='var'})}
   else S=JSON.parse(JSON.stringify(SEED));
-  cur=NOW<START?START:NOW;$('quien').textContent=u.displayName||u.email||'';$('quiennom').textContent=u.displayName||'Tu cuenta';$('quiencorreo').textContent=u.email||'';$('gate').style.display='none';render()};
+  const primera=$('gate').style.display!=='none';cur=NOW<START?START:NOW;$('quien').textContent=u.displayName||u.email||'';$('quiennom').textContent=u.displayName||'Tu cuenta';$('quiencorreo').textContent=u.email||'';$('gate').style.display='none';render();if(primera)window.scrollTo(0,0)};
 window.cerrarPerfil=()=>{$('perfil').classList.remove('open');$('salirw').classList.remove('ask')};
 document.addEventListener('click',e=>{const w=$('quienw');if(w&&!w.contains(e.target))cerrarPerfil()});
 window.alSalir=()=>{if(window.setModo)setModo('entrar');S=JSON.parse(JSON.stringify(SEED));$('gate').style.display='';$('gerr').textContent=''};
