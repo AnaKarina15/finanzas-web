@@ -245,6 +245,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
     <button id="tab-ing" onclick="go('ing')">Ingresos</button>
     <button id="tab-mes" onclick="go('mes')">Mes</button>
     <button id="tab-anio" onclick="go('anio')">Resumen del año</button>
+    <button id="tab-admin" onclick="go('admin')" style="display:none">Admin</button>
   </div>
   <div id="view"></div>
 </main>
@@ -377,8 +378,21 @@ function pickYear(y){const c=months().filter(m=>m.slice(0,4)===y);cur=c.includes
 function welcome(){if(S.items.length||S.incomes.length)return'';
   const n=($('quien').textContent||'').trim();
   return `<p style="font-family:var(--serif);font-size:25px;margin:4px 2px 28px;color:var(--ink)">¡Te damos la bienvenida${n?', <b>'+esc(n)+'</b>':''}!</p>`}
+let ADMINLIST=null;
+function viewAdmin(){
+  if(!window.esAdmin)return'<p class="hint">Esta pestaña es solo para la administradora.</p>';
+  if(ADMINLIST===null){ADMINLIST='cargando';
+    window.cargarUsuarios().then(l=>{ADMINLIST=l.sort((a,b)=>String(b.creado||'').localeCompare(String(a.creado||'')));if(tab==='admin')render()})
+      .catch(e=>{ADMINLIST={error:(e&&e.code)||String(e)};if(tab==='admin')render()})}
+  if(ADMINLIST==='cargando')return'<section><h2>Personas registradas</h2><p class="hint">Cargando…</p></section>';
+  if(ADMINLIST.error)return `<section><h2>Personas registradas</h2><p class="hint" style="color:var(--bad)">No se pudo leer la lista (${esc(ADMINLIST.error)}). Falta publicar las reglas con el permiso de administradora.</p></section>`;
+  const rows=ADMINLIST.map(u=>`<tr><td>${esc(u.nombre||'—')}</td><td style="text-align:left">${esc(u.correo||'—')}</td><td style="text-align:left">${u.creado?new Date(u.creado).toLocaleDateString('es-CO',{day:'numeric',month:'long',year:'numeric'}):'—'}</td></tr>`).join('');
+  return `<div class="cards"><div class="card c-vio"><span>Personas registradas</span><b>${ADMINLIST.length}</b></div></div>
+   <div class="acts" style="margin:0 0 12px;justify-content:flex-start"><button class="soft" onclick="ADMINLIST=null;render()">Actualizar</button></div>
+   <section><h2>Personas</h2><table><tr><th>Nombre</th><th style="text-align:left">Correo</th><th style="text-align:left">Se registró</th></tr>${rows}</table></section>
+   <p class="hint">Solo tú ves esta pestaña. Aquí no aparecen las finanzas de nadie: lo de cada cuenta sigue siendo privado.</p>`}
 function go(t){tab=t;render();window.scrollTo(0,0)}
-function render(){['mes','anio','ing'].forEach(t=>$('tab-'+t).className=t===tab?'on':'');$('view').innerHTML=welcome()+(tab==='mes'?viewMes():tab==='anio'?viewAnio():viewIng())}
+function render(){['mes','anio','ing','admin'].forEach(t=>$('tab-'+t).className=t===tab?'on':'');$('view').innerHTML=welcome()+(tab==='mes'?viewMes():tab==='anio'?viewAnio():tab==='admin'?viewAdmin():viewIng())}
 
 // ---------- agregar / editar ----------
 function syncForm(){const inc=editKind==='inc';$('f-catw').style.display=$('f-totw').style.display=inc?'none':'';
@@ -451,13 +465,13 @@ window.alCargarDatos=(d,u)=>{
   const primera=$('gate').style.display!=='none';cur=NOW<START?START:NOW;$('quien').textContent=u.displayName||u.email||'';$('quiennom').textContent=u.displayName||'Tu cuenta';$('quiencorreo').textContent=u.email||'';$('gate').style.display='none';render();if(primera)window.scrollTo(0,0)};
 window.cerrarPerfil=()=>$('perfil').classList.remove('open');
 document.addEventListener('click',e=>{const w=$('quienw');if(w&&!w.contains(e.target))cerrarPerfil()});
-window.alSalir=()=>{if(window.setModo)setModo('entrar');S=JSON.parse(JSON.stringify(SEED));$('gate').style.display='';$('gerr').textContent=''};
+window.alSalir=()=>{ADMINLIST=null;window.esAdmin=false;$('tab-admin').style.display='none';if(tab==='admin')tab='mes';if(window.setModo)setModo('entrar');S=JSON.parse(JSON.stringify(SEED));$('gate').style.display='';$('gerr').textContent=''};
 render();
 </script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendPasswordResetEmail} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,doc,getDoc,setDoc,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,doc,getDoc,setDoc,onSnapshot,collection,getDocs} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDt19WrZ5pXHhqegnWRZs50D3pu2IGZ9xI",
@@ -468,6 +482,7 @@ const firebaseConfig = {
   appId: "1:48442415834:web:5a1ef8d75002c89b9be3e3"
 };
 
+const ADMINS=['anakarinarivera2010@gmail.com'];
 const app=initializeApp(firebaseConfig), auth=getAuth(app), db=getFirestore(app);
 const g=id=>document.getElementById(id);
 let ref=null, listo=false, espera=null;
@@ -525,10 +540,12 @@ g('gver').onclick=()=>{const c=g('gpass'),v=c.type==='password';c.type=v?'text':
 window.salirNube=()=>signOut(auth);
 onAuthStateChanged(auth,async u=>{
   if(!u){ref=null;listo=false;window.alSalir();return}
+  window.esAdmin=ADMINS.includes((u.email||'').toLowerCase());
+  g('tab-admin').style.display=window.esAdmin?'':'none';
   try{
     const uref=doc(db,'usuarios',u.uid), us=await getDoc(uref);
     const hogar=us.exists()&&us.data().hogar?us.data().hogar:u.uid;
-    if(!us.exists())await setDoc(uref,{hogar,correo:u.email||'',nombre:u.displayName||''});
+    if(!us.exists())await setDoc(uref,{hogar,correo:u.email||'',nombre:u.displayName||'',creado:new Date().toISOString()});
     ref=doc(db,'hogares',hogar);
     const lioDatos=e=>{g('gerr').textContent=String(e.code).includes('permission')
       ?'Entraste bien, pero la base de datos está bloqueando la lectura. En Firebase ve a Firestore Database → Reglas, pega las reglas que te pasaron y toca Publicar.'
@@ -539,6 +556,7 @@ onAuthStateChanged(auth,async u=>{
       lioDatos);
   }catch(e){lioDatos(e)}
 });
+window.cargarUsuarios=async()=>{const r=await getDocs(collection(db,'usuarios'));return r.docs.map(d=>d.data())};
 window.guardarNube=d=>{if(!ref||!listo)return;clearTimeout(espera);
   espera=setTimeout(()=>setDoc(ref,{datos:d},{merge:true}).catch(()=>{}),600)};
 </script>
