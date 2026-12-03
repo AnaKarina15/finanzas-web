@@ -316,6 +316,12 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
   <div class="acts"><button type="button" class="soft" onclick="perf.close()">Cancelar</button><button type="button" id="pf-guardar">Guardar</button></div>
 </div></dialog>
 
+<dialog id="adm"><div>
+  <h2 id="adm-t" style="margin:0 0 10px"></h2>
+  <div id="adm-b"></div>
+  <div class="acts"><button type="button" class="soft" onclick="adm.close()">Cerrar</button></div>
+</div></dialog>
+
 <script>
 const KEY='mis-finanzas-v1', START='2026-12';
 const CATS=[['fijo','Gastos fijos'],['var','Gastos variables'],['prest','Préstamos']];
@@ -430,27 +436,62 @@ function adminEstado(uid,act,nombre){
   if(!confirm(act?'¿Activar de nuevo a "'+nombre+'"?':'¿Desactivar a "'+nombre+'"? No podrá entrar hasta que la actives.'))return;
   window.adminActivar(uid,act).then(()=>{ADMINLIST=null;render()})
     .catch(e=>alert('No se pudo ('+((e&&e.code)||e)+'). Revisa las reglas de administradora.'))}
-let ADMINLIST=null;
+let ADMINLIST=null, ADMINQ='';
+function edad(f){if(!f)return'';const d=new Date(f);if(isNaN(d))return'';const h=new Date();let e=h.getFullYear()-d.getFullYear();const m=h.getMonth()-d.getMonth();if(m<0||(m===0&&h.getDate()<d.getDate()))e--;return e>0&&e<120?e+' años':''}
+function resumenDe(d){const r={ing:0,ingSum:0,gas:0,deu:0,saldo:0,pagos:0};if(!d||!Array.isArray(d.items))return r;
+  (d.incomes||[]).forEach(i=>{r.ing++;r.ingSum+=i.cuota||0});
+  const pag={};Object.entries(d.pays||{}).forEach(([id,m])=>{pag[id]=Object.values(m||{}).reduce((x,y)=>x+y,0);r.pagos+=Object.keys(m||{}).length});
+  d.items.forEach(it=>{if(it.type==='deuda'){r.deu++;r.saldo+=Math.max(0,(it.total||0)-(pag[it.id]||0))}else r.gas++});
+  return r}
+function adminVer(uid){const u=ADMINLIST.users.find(x=>x.uid===uid);const h=ADMINLIST.hogares[u.hogar||u.uid]||{};const r=resumenDe(h.datos);
+  $('adm-t').textContent=u.apodo||u.nombre||u.correo||'';
+  $('adm-b').innerHTML=`<table>
+   <tr><td>Ingresos</td><td>${r.ing} · ${fm(r.ingSum)} al mes</td></tr>
+   <tr><td>Gastos del mes</td><td>${r.gas}</td></tr>
+   <tr><td>Deudas</td><td>${r.deu}</td></tr>
+   <tr><td>Saldo de deudas</td><td><b>${fm(r.saldo)}</b></td></tr>
+   <tr><td>Cuotas marcadas</td><td>${r.pagos}</td></tr>
+   <tr><td>Última actividad</td><td>${h.act?new Date(h.act).toLocaleDateString('es-CO',{day:'numeric',month:'long',year:'numeric'}):'Sin datos todavía'}</td></tr></table>`;
+  $('adm').showModal()}
+function adminDescargar(uid){const u=ADMINLIST.users.find(x=>x.uid===uid);const h=ADMINLIST.hogares[u.hogar||u.uid];
+  if(!h||!h.datos){alert('Esa cuenta aún no tiene datos.');return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(h.datos)],{type:'application/json'}));
+  a.download='datos-'+(u.apodo||u.nombre||u.correo||'cuenta').replace(/[^a-z0-9]+/gi,'-').toLowerCase()+'.json';
+  document.body.appendChild(a);a.click();a.remove()}
 function viewAdmin(){
-  if(!window.esAdmin)return'<p class="hint">Esta pestaña es solo para la administradora.</p>';
+  if(!window.esAdmin)return'<p class="hint">Esta pestaña es solo para administración.</p>';
   if(ADMINLIST===null){ADMINLIST='cargando';
-    window.cargarUsuarios().then(l=>{ADMINLIST=l.sort((a,b)=>String(b.creado||'').localeCompare(String(a.creado||'')));if(tab==='admin')render()})
+    Promise.all([window.cargarUsuarios(),window.cargarHogares()]).then(([us,hs])=>{
+      ADMINLIST={users:us.sort((x,y)=>String(y.creado||'').localeCompare(String(x.creado||''))),hogares:hs};if(tab==='admin')render()})
       .catch(e=>{ADMINLIST={error:(e&&e.code)||String(e)};if(tab==='admin')render()})}
-  if(ADMINLIST==='cargando')return'<section><h2>Personas registradas</h2><p class="hint">Cargando…</p></section>';
-  if(ADMINLIST.error)return `<section><h2>Personas registradas</h2><p class="hint" style="color:var(--bad)">No se pudo leer la lista (${esc(ADMINLIST.error)}). Falta publicar las reglas con el permiso de administradora.</p></section>`;
+  if(ADMINLIST==='cargando')return'<section><h2>Panel de administración</h2><p class="hint">Cargando…</p></section>';
+  if(ADMINLIST.error)return `<section><h2>Panel de administración</h2><p class="hint" style="color:var(--bad)">No se pudo leer (${esc(ADMINLIST.error)}). Falta publicar las reglas con el permiso de administración.</p></section>`;
+  const L=ADMINLIST.users,H=ADMINLIST.hogares;
+  const act=L.filter(u=>u.activo!==false).length,nue=L.filter(u=>String(u.creado||'').slice(0,7)===NOW).length;
+  const q=ADMINQ.trim().toLowerCase();
+  const lis=q?L.filter(u=>((u.nombre||'')+' '+(u.apellido||'')+' '+(u.apodo||'')+' '+(u.correo||'')).toLowerCase().includes(q)):L;
   const miCorreo=($('quiencorreo').textContent||'').toLowerCase();
-  const rows=ADMINLIST.map(u=>{const off=u.activo===false;
-    return `<tr><td>${esc(u.nombre||'—')} ${off?'<span class="tag t-late">Desactivada</span>':'<span class="tag t-ok">Activa</span>'}</td>
-     <td style="text-align:left">${esc(u.correo||'—')}</td>
-     <td style="text-align:left">${u.creado?new Date(u.creado).toLocaleDateString('es-CO',{day:'numeric',month:'short',year:'numeric'}):'—'}</td>
-     <td><button class="ghost" onclick="adminSubir('${u.uid}','${esc(u.hogar||u.uid)}','${esc(u.nombre||u.correo||'')}')">Subir datos</button>
-      ${(u.correo||'').toLowerCase()===miCorreo?'':`<button class="ghost" style="color:${off?'var(--ok)':'var(--bad)'}" onclick="adminEstado('${u.uid}',${off},'${esc(u.nombre||u.correo||'')}')">${off?'Activar':'Desactivar'}</button>`}
-     </td></tr>`}).join('');
+  const GEN={f:'Femenino',m:'Masculino',o:'Otro'};
+  const rows=lis.map(u=>{const off=u.activo===false;const h=H[u.hogar||u.uid]||{};
+    const meta=[GEN[u.genero],edad(u.nacimiento)].filter(Boolean).join(' · ');
+    const nom=u.apodo||[u.nombre,u.apellido].filter(Boolean).join(' ')||'—';
+    return `<tr><td style="text-align:left"><b>${esc(nom)}</b> ${off?'<span class="tag t-late">Desactivada</span>':'<span class="tag t-ok">Activa</span>'}${meta?`<br><span class="sub">${esc(meta)}</span>`:''}</td>
+     <td style="text-align:left">${esc(u.correo||'—')}<br><span class="sub">desde ${u.creado?new Date(u.creado).toLocaleDateString('es-CO',{day:'numeric',month:'short',year:'numeric'}):'—'}</span></td>
+     <td style="text-align:left">${h.act?new Date(h.act).toLocaleDateString('es-CO',{day:'numeric',month:'short'}):'—'}</td>
+     <td><button class="ghost" onclick="adminVer('${u.uid}')">Ver resumen</button><button class="ghost" onclick="adminDescargar('${u.uid}')">Descargar</button><button class="ghost" onclick="adminSubir('${u.uid}','${esc(u.hogar||u.uid)}','${esc(nom)}')">Subir datos</button>${(u.correo||'').toLowerCase()===miCorreo?'':`<button class="ghost" style="color:${off?'var(--ok)':'var(--bad)'}" onclick="adminEstado('${u.uid}',${off},'${esc(nom)}')">${off?'Activar':'Desactivar'}</button>`}</td></tr>`}).join('');
   return `<p style="font-family:var(--serif);font-size:25px;margin:4px 2px 20px;color:var(--ink)">${window.esAdminSolo?'¡Bienvenido, <b>Admin de Melvu</b>!':'Panel de administración'}</p>
-   <div class="cards"><div class="card c-vio"><span>Personas registradas</span><b>${ADMINLIST.length}</b></div></div>
-   <div class="acts" style="margin:0 0 12px;justify-content:flex-start"><button class="soft" onclick="ADMINLIST=null;render()">Actualizar</button></div>
-   <section><h2>Personas</h2><table><tr><th>Nombre</th><th style="text-align:left">Correo</th><th style="text-align:left">Se registró</th><th>Acciones</th></tr>${rows}</table></section>
-   <p class="hint">Solo tú ves esta pestaña. "Subir datos" reemplaza lo de esa cuenta por un archivo de Mis finanzas; "Desactivar" le impide entrar hasta que la actives de nuevo.</p>`}
+   <div class="cards">
+    <div class="card c-vio"><span>Personas registradas</span><b>${L.length}</b></div>
+    <div class="card c-ok"><span>Activas</span><b>${act}</b></div>
+    <div class="card ${L.length-act?'c-bad':''}"><span>Desactivadas</span><b>${L.length-act}</b></div>
+    <div class="card c-cy"><span>Nuevas este mes</span><b>${nue}</b></div>
+   </div>
+   <div class="acts" style="margin:0 0 12px;justify-content:flex-start">
+    <input id="admq" style="max-width:300px" placeholder="Buscar por nombre, apodo o correo" value="${esc(ADMINQ)}" oninput="ADMINQ=this.value;render();const i=$('admq');i.focus();i.setSelectionRange(i.value.length,i.value.length)">
+    <button class="soft" onclick="ADMINQ='';ADMINLIST=null;render()">Actualizar</button>
+   </div>
+   <section><h2>Personas <span class="sub">${lis.length}</span></h2><table><tr><th style="text-align:left">Persona</th><th style="text-align:left">Correo</th><th style="text-align:left">Última actividad</th><th>Acciones</th></tr>${rows}</table></section>
+   <p class="hint">Solo administración ve esta pestaña. "Ver resumen" muestra los totales de la cuenta; "Descargar" baja sus datos como respaldo; "Subir datos" los reemplaza por un archivo; "Desactivar" le impide entrar hasta que la actives.</p>`}
 function go(t){tab=window.esAdminSolo?'admin':t;render();window.scrollTo(0,0)}
 function render(){['mes','anio','ing','admin'].forEach(t=>$('tab-'+t).className=t===tab?'on':'');$('view').innerHTML=welcome()+(tab==='mes'?viewMes():tab==='anio'?viewAnio():tab==='admin'?viewAdmin():viewIng())}
 
@@ -541,7 +582,7 @@ window.alCargarDatos=(d,u)=>{
   if(solo)tab='admin';else if(tab==='admin'&&!window.esAdmin)tab='mes';$('gate').style.display='none';render();if(primera)window.scrollTo(0,0)};
 window.cerrarPerfil=()=>$('perfil').classList.remove('open');
 document.addEventListener('click',e=>{const w=$('quienw');if(w&&!w.contains(e.target))cerrarPerfil()});
-window.alSalir=()=>{ADMINLIST=null;window.esAdmin=false;window.esAdminSolo=false;document.querySelector('.tabs').style.display='';document.querySelector('header small').innerHTML=SUBTITULO;$('btn-desc').style.display=$('btn-sub').style.display='';$('tab-admin').style.display='none';if(tab==='admin')tab='mes';if(window.setModo)setModo('entrar');S=JSON.parse(JSON.stringify(SEED));$('gate').style.display='';$('gerr').textContent=''};
+window.alSalir=()=>{ADMINLIST=null;ADMINQ='';window.esAdmin=false;window.esAdminSolo=false;document.querySelector('.tabs').style.display='';document.querySelector('header small').innerHTML=SUBTITULO;$('btn-desc').style.display=$('btn-sub').style.display='';$('tab-admin').style.display='none';if(tab==='admin')tab='mes';if(window.setModo)setModo('entrar');S=JSON.parse(JSON.stringify(SEED));$('gate').style.display='';$('gerr').textContent=''};
 render();
 </script>
 <script type="module">
@@ -656,9 +697,10 @@ onAuthStateChanged(auth,async u=>{
 window.cargarUsuarios=async()=>{const r=await getDocs(collection(db,'usuarios'));return r.docs.map(d=>({...d.data(),uid:d.id}))};
 window.guardarPerfilNube=async n=>{await setDoc(urefG,{nombre:n},{merge:true});window.nombrePerfil=n};
 window.adminActivar=(uid,act)=>setDoc(doc(db,'usuarios',uid),{activo:act},{merge:true});
-window.adminSubirDatos=(hogar,datos)=>setDoc(doc(db,'hogares',hogar),{datos},{merge:true});
+window.adminSubirDatos=(hogar,datos)=>setDoc(doc(db,'hogares',hogar),{datos,act:new Date().toISOString()},{merge:true});
+window.cargarHogares=async()=>{const r=await getDocs(collection(db,'hogares'));const o={};r.docs.forEach(d=>o[d.id]=d.data());return o};
 window.guardarNube=d=>{if(!ref||!listo)return;clearTimeout(espera);
-  espera=setTimeout(()=>setDoc(ref,{datos:d},{merge:true}).catch(()=>{}),600)};
+  espera=setTimeout(()=>setDoc(ref,{datos:d,act:new Date().toISOString()},{merge:true}).catch(()=>{}),600)};
 </script>
 </body>
 </html>
