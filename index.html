@@ -706,14 +706,13 @@ onAuthStateChanged(auth,async u=>{
     const dr=window.regDatos||{};
     if(!us.exists())await setDoc(uref,{hogar,correo:u.email||'',nombre:dr.nombre||u.displayName||'',apellido:dr.apellido||'',apodo:dr.apodo||'',nacimiento:dr.nacimiento||'',genero:dr.genero||'',creado:new Date().toISOString()});
     ref=doc(db,'hogares',hogar);
-    const lioDatos=e=>{g('gerr').textContent=String(e.code).includes('permission')
-      ?'Entraste bien, pero la base de datos está bloqueando la lectura. En Firebase ve a Firestore Database → Reglas, pega las reglas que te pasaron y toca Publicar. Si acabas de publicarlas, espera un minuto y vuelve a intentar.'
-      :'No se pudieron leer tus datos ('+e.code+').'};
+    const lioDatos=e=>{console.error('melvu: no se pudieron leer los datos',e);
+      g('gerr').textContent='No pudimos abrir tus datos en este momento. Espera un minuto y vuelve a entrar; si sigue pasando, avísale a la administradora.'};
     onSnapshot(ref,snap=>{
       if(snap.metadata.hasPendingWrites)return;   // es un cambio mio, ya esta en pantalla
       listo=true;window.alCargarDatos(snap.exists()?snap.data().datos:null,u)},
       lioDatos);
-  }catch(e){g('gerr').textContent='No se pudieron leer tus datos ('+((e&&e.code)||e)+').'}
+  }catch(e){console.error('melvu: no se pudieron leer los datos',e);g('gerr').textContent='No pudimos abrir tus datos en este momento. Espera un minuto y vuelve a entrar; si sigue pasando, avísale a la administradora.'}
 });
 window.cargarUsuarios=async()=>{const r=await getDocs(collection(db,'usuarios'));return r.docs.map(d=>({...d.data(),uid:d.id}))};
 window.guardarPerfilNube=async n=>{await setDoc(urefG,{nombre:n},{merge:true});window.nombrePerfil=n};
