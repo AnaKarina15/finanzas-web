@@ -1,0 +1,13 @@
+# Datos personales: jamás al repositorio público
+mis-datos*.json
+*.xlsx
+*.csv
+*.pdf
+*.bak
+
+# Llaves y configuraciones privadas
+.env
+.env.*
+*secreto*
+*secret*
+serviceAccount*.json
