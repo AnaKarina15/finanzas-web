@@ -458,27 +458,36 @@ function adminDescargar(uid){const u=ADMINLIST.users.find(x=>x.uid===uid);const 
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(h.datos)],{type:'application/json'}));
   a.download='datos-'+(u.apodo||u.nombre||u.correo||'cuenta').replace(/[^a-z0-9]+/gi,'-').toLowerCase()+'.json';
   document.body.appendChild(a);a.click();a.remove()}
+function adminClave(correo){if(!correo)return alert('Esa cuenta no tiene correo.');
+  if(!confirm('¿Enviar a '+correo+' el enlace para restablecer su clave?'))return;
+  window.adminReset(correo).then(()=>alert('Enlace enviado a '+correo+'. Ojo: si ese buzón no existe de verdad, no le llega a nadie.'))
+    .catch(e=>alert('No se pudo ('+((e&&e.code)||e)+').'))}
+function adminRol(correo,si){if(!correo)return;
+  if(!confirm(si?'¿Hacer administración a '+correo+'? Podrá ver y manejar todas las cuentas.':'¿Quitarle la administración a '+correo+'?'))return;
+  window.adminHacer(correo,si).then(()=>{ADMINLIST=null;render()})
+    .catch(e=>alert('No se pudo ('+((e&&e.code)||e)+'). Falta la colección admins en las reglas.'))}
 function viewAdmin(){
   if(!window.esAdmin)return'<p class="hint">Esta pestaña es solo para administración.</p>';
   if(ADMINLIST===null){ADMINLIST='cargando';
-    Promise.all([window.cargarUsuarios(),window.cargarHogares()]).then(([us,hs])=>{
-      ADMINLIST={users:us.sort((x,y)=>String(y.creado||'').localeCompare(String(x.creado||''))),hogares:hs};if(tab==='admin')render()})
+    Promise.all([window.cargarUsuarios(),window.cargarHogares(),window.cargarAdmins().catch(()=>[]),window.cargarRegistro().catch(()=>[])]).then(([us,hs,ad,lg])=>{
+      ADMINLIST={users:us.sort((x,y)=>String(y.creado||'').localeCompare(String(x.creado||''))),hogares:hs,admins:new Set(ad),log:lg.sort((x,y)=>String(y.t||'').localeCompare(String(x.t||'')))};if(tab==='admin')render()})
       .catch(e=>{ADMINLIST={error:(e&&e.code)||String(e)};if(tab==='admin')render()})}
   if(ADMINLIST==='cargando')return'<section><h2>Panel de administración</h2><p class="hint">Cargando…</p></section>';
   if(ADMINLIST.error)return `<section><h2>Panel de administración</h2><p class="hint" style="color:var(--bad)">No se pudo leer (${esc(ADMINLIST.error)}). Falta publicar las reglas con el permiso de administración.</p></section>`;
-  const L=ADMINLIST.users,H=ADMINLIST.hogares;
+  const L=ADMINLIST.users,H=ADMINLIST.hogares,ADM=ADMINLIST.admins||new Set(),LOG=ADMINLIST.log||[];
   const act=L.filter(u=>u.activo!==false).length,nue=L.filter(u=>String(u.creado||'').slice(0,7)===NOW).length;
   const q=ADMINQ.trim().toLowerCase();
   const lis=q?L.filter(u=>((u.nombre||'')+' '+(u.apellido||'')+' '+(u.apodo||'')+' '+(u.correo||'')).toLowerCase().includes(q)):L;
   const miCorreo=($('quiencorreo').textContent||'').toLowerCase();
   const GEN={f:'Femenino',m:'Masculino',o:'Otro'};
   const rows=lis.map(u=>{const off=u.activo===false;const h=H[u.hogar||u.uid]||{};
+    const correoU=(u.correo||'').toLowerCase(),esAdm=ADM.has(correoU)||(window.ADMIN_BASE||[]).includes(correoU);
     const meta=[GEN[u.genero],edad(u.nacimiento)].filter(Boolean).join(' · ');
     const nom=u.apodo||[u.nombre,u.apellido].filter(Boolean).join(' ')||'—';
-    return `<tr><td style="text-align:left"><b>${esc(nom)}</b> ${off?'<span class="tag t-late">Desactivada</span>':'<span class="tag t-ok">Activa</span>'}${meta?`<br><span class="sub">${esc(meta)}</span>`:''}</td>
+    return `<tr><td style="text-align:left"><b>${esc(nom)}</b> ${off?'<span class="tag t-late">Desactivada</span>':'<span class="tag t-ok">Activa</span>'}${esAdm?'<span class="tag t-done">Admin</span>':''}${meta?`<br><span class="sub">${esc(meta)}</span>`:''}</td>
      <td style="text-align:left">${esc(u.correo||'—')}<br><span class="sub">desde ${u.creado?new Date(u.creado).toLocaleDateString('es-CO',{day:'numeric',month:'short',year:'numeric'}):'—'}</span></td>
      <td style="text-align:left">${h.act?new Date(h.act).toLocaleDateString('es-CO',{day:'numeric',month:'short'}):'—'}</td>
-     <td><button class="ghost" onclick="adminVer('${u.uid}')">Ver resumen</button><button class="ghost" onclick="adminDescargar('${u.uid}')">Descargar</button><button class="ghost" onclick="adminSubir('${u.uid}','${esc(u.hogar||u.uid)}','${esc(nom)}')">Subir datos</button>${(u.correo||'').toLowerCase()===miCorreo?'':`<button class="ghost" style="color:${off?'var(--ok)':'var(--bad)'}" onclick="adminEstado('${u.uid}',${off},'${esc(nom)}')">${off?'Activar':'Desactivar'}</button>`}</td></tr>`}).join('');
+     <td><button class="ghost" onclick="adminVer('${u.uid}')">Ver resumen</button><button class="ghost" onclick="adminDescargar('${u.uid}')">Descargar</button><button class="ghost" onclick="adminSubir('${u.uid}','${esc(u.hogar||u.uid)}','${esc(nom)}')">Subir datos</button><button class="ghost" onclick="adminClave('${correoU}')">Restablecer clave</button>${(window.ADMIN_BASE||[]).includes(correoU)||correoU===miCorreo?'':`<button class="ghost" onclick="adminRol('${correoU}',${!esAdm})">${esAdm?'Quitar admin':'Hacer admin'}</button>`}${(u.correo||'').toLowerCase()===miCorreo?'':`<button class="ghost" style="color:${off?'var(--ok)':'var(--bad)'}" onclick="adminEstado('${u.uid}',${off},'${esc(nom)}')">${off?'Activar':'Desactivar'}</button>`}</td></tr>`}).join('');
   return `<p style="font-family:var(--serif);font-size:25px;margin:4px 2px 20px;color:var(--ink)">${window.esAdminSolo?'¡Bienvenido, <b>Admin de Melvu</b>!':'Panel de administración'}</p>
    <div class="cards">
     <div class="card c-vio"><span>Personas registradas</span><b>${L.length}</b></div>
@@ -490,6 +499,14 @@ function viewAdmin(){
     <input id="admq" style="max-width:300px" placeholder="Buscar por nombre, apodo o correo" value="${esc(ADMINQ)}" oninput="ADMINQ=this.value;render();const i=$('admq');i.focus();i.setSelectionRange(i.value.length,i.value.length)">
     <button class="soft" onclick="ADMINQ='';ADMINLIST=null;render()">Actualizar</button>
    </div>
+   ${(()=>{const dias=[...Array(14)].map((_,i)=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-13+i);return d});
+     const porDia=dias.map(d=>{const k=d.toISOString().slice(0,10);return LOG.filter(e=>String(e.t||'').slice(0,10)===k).length});
+     const mx=Math.max(1,...porDia);
+     const barras=dias.map((d,i)=>{const n=porDia[i],h=n?Math.max(6,Math.round(60*n/mx)):3;
+       return `<rect x="${i*26+4}" y="${70-h}" width="18" height="${h}" rx="3" fill="${n?'var(--vio)':'#E4DAF0'}"/>${n?`<text x="${i*26+13}" y="${64-h}" text-anchor="middle" font-size="9" fill="#6f6a8c">${n}</text>`:''}<text x="${i*26+13}" y="82" text-anchor="middle" font-size="8" fill="#6f6a8c">${d.getDate()}</text>`}).join('');
+     const bit=LOG.slice(0,15).map(e=>`<div class="row" style="grid-template-columns:auto 1fr"><span class="sub" style="white-space:nowrap">${new Date(e.t).toLocaleString('es-CO',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}</span><span>${esc(e.nombre||e.correo||'Alguien')} entró</span></div>`).join('')||'<p class="hint">Aún no hay entradas anotadas; se empiezan a contar desde hoy.</p>';
+     return `<section><h2>Entradas por día <span class="sub">últimos 14 días</span></h2><svg viewBox="0 0 368 88" width="100%" style="max-width:430px;display:block" role="img" aria-label="Entradas por día">${barras}</svg></section>
+      <section><h2>Bitácora <span class="sub">últimas ${Math.min(15,LOG.length)}</span></h2>${bit}</section>`})()}
    <section><h2>Personas <span class="sub">${lis.length}</span></h2><table><tr><th style="text-align:left">Persona</th><th style="text-align:left">Correo</th><th style="text-align:left">Última actividad</th><th>Acciones</th></tr>${rows}</table></section>
    <p class="hint">Solo administración ve esta pestaña. "Ver resumen" muestra los totales de la cuenta; "Descargar" baja sus datos como respaldo; "Subir datos" los reemplaza por un archivo; "Desactivar" le impide entrar hasta que la actives.</p>`}
 function go(t){tab=window.esAdminSolo?'admin':t;render();window.scrollTo(0,0)}
@@ -588,7 +605,7 @@ render();
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendPasswordResetEmail} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,doc,getDoc,setDoc,onSnapshot,collection,getDocs} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,doc,getDoc,setDoc,deleteDoc,addDoc,onSnapshot,collection,getDocs} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDt19WrZ5pXHhqegnWRZs50D3pu2IGZ9xI",
@@ -670,6 +687,7 @@ onAuthStateChanged(auth,async u=>{
   if(!u){ref=null;listo=false;window.alSalir();return}
   window.esAdmin=ADMINS.includes((u.email||'').toLowerCase());
   window.esAdminSolo=((u.email||'').toLowerCase()==='admin@melvu.com');
+  window.ADMIN_BASE=ADMINS;
   g('tab-admin').style.display=window.esAdmin?'':'none';
   try{
     const uref=doc(db,'usuarios',u.uid), us=await getDoc(uref);
@@ -681,6 +699,9 @@ onAuthStateChanged(auth,async u=>{
     window.generoPerfil=datosReg.genero||'';
     window.nombrePerfil=datosReg.apodo||[datosReg.nombre,datosReg.apellido].filter(Boolean).join(' ')||u.displayName||'';
     if(window.esAdminSolo){window.nombrePerfil='Admin de Melvu';window.generoPerfil='m'}
+    if(!window.esAdmin){try{window.esAdmin=(await getDoc(doc(db,'admins',(u.email||'').toLowerCase()))).exists()}catch(e){}}
+    g('tab-admin').style.display=window.esAdmin?'':'none';
+    if(!window.__log){window.__log=1;addDoc(collection(db,'registro'),{t:new Date().toISOString(),uid:u.uid,correo:(u.email||'').toLowerCase(),nombre:window.nombrePerfil||''}).catch(()=>{})}
     const hogar=us.exists()&&us.data().hogar?us.data().hogar:u.uid;
     const dr=window.regDatos||{};
     if(!us.exists())await setDoc(uref,{hogar,correo:u.email||'',nombre:dr.nombre||u.displayName||'',apellido:dr.apellido||'',apodo:dr.apodo||'',nacimiento:dr.nacimiento||'',genero:dr.genero||'',creado:new Date().toISOString()});
@@ -692,13 +713,17 @@ onAuthStateChanged(auth,async u=>{
       if(snap.metadata.hasPendingWrites)return;   // es un cambio mio, ya esta en pantalla
       listo=true;window.alCargarDatos(snap.exists()?snap.data().datos:null,u)},
       lioDatos);
-  }catch(e){lioDatos(e)}
+  }catch(e){g('gerr').textContent='No se pudieron leer tus datos ('+((e&&e.code)||e)+').'}
 });
 window.cargarUsuarios=async()=>{const r=await getDocs(collection(db,'usuarios'));return r.docs.map(d=>({...d.data(),uid:d.id}))};
 window.guardarPerfilNube=async n=>{await setDoc(urefG,{nombre:n},{merge:true});window.nombrePerfil=n};
 window.adminActivar=(uid,act)=>setDoc(doc(db,'usuarios',uid),{activo:act},{merge:true});
 window.adminSubirDatos=(hogar,datos)=>setDoc(doc(db,'hogares',hogar),{datos,act:new Date().toISOString()},{merge:true});
 window.cargarHogares=async()=>{const r=await getDocs(collection(db,'hogares'));const o={};r.docs.forEach(d=>o[d.id]=d.data());return o};
+window.cargarAdmins=async()=>{const r=await getDocs(collection(db,'admins'));return r.docs.map(d=>d.id)};
+window.cargarRegistro=async()=>{const r=await getDocs(collection(db,'registro'));return r.docs.map(d=>d.data())};
+window.adminHacer=(correo,si)=>si?setDoc(doc(db,'admins',correo),{desde:new Date().toISOString()}):deleteDoc(doc(db,'admins',correo));
+window.adminReset=correo=>sendPasswordResetEmail(auth,correo);
 window.guardarNube=d=>{if(!ref||!listo)return;clearTimeout(espera);
   espera=setTimeout(()=>setDoc(ref,{datos:d,act:new Date().toISOString()},{merge:true}).catch(()=>{}),600)};
 </script>
