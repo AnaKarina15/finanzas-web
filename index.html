@@ -88,6 +88,7 @@ header .marca{display:inline-block;font-weight:700;border-bottom:3px double #CBA
 .gbox button{font-size:16px;padding:12px 22px}
 .osep{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:12.5px;margin:18px 0 14px}
 .osep::before,.osep::after{content:"";flex:1;height:1px;background:var(--line)}
+.g2col{display:flex;gap:10px}.g2col>div{flex:1;min-width:0}
 .glab{display:block;text-align:left;font-size:12.5px;font-weight:700;color:var(--mute);margin:14px 2px 5px}
 #gform input{padding:11px 13px}
 #gform input:focus{outline:2px solid #cdb6e8;border-color:var(--vio)}
@@ -161,9 +162,18 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
     <form id="gform" autocomplete="on" novalidate>
       <p class="hint" id="gmodo" style="display:none;text-align:left;margin:0 2px 2px;font-size:13px"></p>
       <div id="gcrearw" style="display:none">
-        <label class="glab" for="gnombre">Tu nombre</label>
-        <input id="gnombre" maxlength="60" placeholder="Como quieres que te salude la app" autocomplete="name">
+        <div class="g2col">
+          <div><label class="glab" for="gnombre">Nombre</label><input id="gnombre" maxlength="40" autocomplete="given-name"></div>
+          <div><label class="glab" for="gapellido">Apellido</label><input id="gapellido" maxlength="40" autocomplete="family-name"></div>
+        </div>
         <p class="ferr" id="gnombreerr"></p>
+        <label class="glab" for="gapodo">Apodo <span style="font-weight:400">(opcional)</span></label>
+        <input id="gapodo" maxlength="30" placeholder="Como quieres que te salude la app">
+        <div class="g2col">
+          <div><label class="glab" for="gnac">Fecha de nacimiento</label><input id="gnac" type="date" max="2026-12-31"></div>
+          <div><label class="glab" for="ggen">Género</label><select id="ggen"><option value="">Elige…</option><option value="f">Femenino</option><option value="m">Masculino</option><option value="o">Otro</option><option value="n">Prefiero no decirlo</option></select></div>
+        </div>
+        <p class="ferr" id="gdatoserr"></p>
       </div>
       <label class="glab" for="gmail">Correo</label>
       <input id="gmail" type="email" placeholder="tucorreo@ejemplo.com" required autocomplete="email">
@@ -397,9 +407,10 @@ function viewIng(){return `<div class="cards"><div class="card c-cy"><span>Ingre
   <section><h2>Ingresos</h2>${S.incomes.map(i=>`<div class="row" style="grid-template-columns:1fr auto auto"><div><div class="nm">${esc(i.name)}</div><div class="sub">${i.once?'Solo en '+mname(i.once):'Cada mes'}</div></div><div class="amt">${fm(i.cuota)}</div><div><button class="ghost" onclick="openInc('${i.id}')">✎</button><button class="ghost" onclick="delInc('${i.id}')">🗑</button></div></div>`).join('')||'<p class="hint">Aún no hay ingresos.</p>'}</section>`}
 
 function pickYear(y){const c=months().filter(m=>m.slice(0,4)===y);cur=c.includes(NOW)?NOW:y<NOW.slice(0,4)?c.at(-1):c[0];render()}
-function welcome(){if(S.items.length||S.incomes.length)return'';
-  const n=($('quien').textContent||'').trim();
-  return `<p style="font-family:var(--serif);font-size:25px;margin:4px 2px 28px;color:var(--ink)">¡Te damos la bienvenida${n?', <b>'+esc(n)+'</b>':''}!</p>`}
+function welcome(){if(window.esAdminSolo||S.items.length||S.incomes.length)return'';
+  const n=($('quien').textContent||'').trim(),ge=window.generoPerfil;
+  const sal=ge==='f'?'¡Bienvenida':ge==='m'?'¡Bienvenido':'¡Te damos la bienvenida';
+  return `<p style="font-family:var(--serif);font-size:25px;margin:4px 2px 28px;color:var(--ink)">${sal}${n?', <b>'+esc(n)+'</b>':''}!</p>`}
 function abrirPerfil(){$('pf-nombre').value=window.nombrePerfil||'';$('pf-correo').textContent='Correo de la cuenta: '+($('quiencorreo').textContent||'');$('pf-err').textContent='';$('perf').showModal()}
 document.getElementById('pf-guardar').onclick=()=>{const n=$('pf-nombre').value.trim();
   if(!n){$('pf-err').textContent='Escribe tu nombre.';return}
@@ -432,7 +443,7 @@ function viewAdmin(){
      <td><button class="ghost" onclick="adminSubir('${u.uid}','${esc(u.hogar||u.uid)}','${esc(u.nombre||u.correo||'')}')">Subir datos</button>
       ${(u.correo||'').toLowerCase()===miCorreo?'':`<button class="ghost" style="color:${off?'var(--ok)':'var(--bad)'}" onclick="adminEstado('${u.uid}',${off},'${esc(u.nombre||u.correo||'')}')">${off?'Activar':'Desactivar'}</button>`}
      </td></tr>`}).join('');
-  return `<p style="font-family:var(--serif);font-size:25px;margin:4px 2px 20px;color:var(--ink)">Panel de administración</p>
+  return `<p style="font-family:var(--serif);font-size:25px;margin:4px 2px 20px;color:var(--ink)">${window.esAdminSolo?'¡Bienvenido, <b>Admin de Melvu</b>!':'Panel de administración'}</p>
    <div class="cards"><div class="card c-vio"><span>Personas registradas</span><b>${ADMINLIST.length}</b></div></div>
    <div class="acts" style="margin:0 0 12px;justify-content:flex-start"><button class="soft" onclick="ADMINLIST=null;render()">Actualizar</button></div>
    <section><h2>Personas</h2><table><tr><th>Nombre</th><th style="text-align:left">Correo</th><th style="text-align:left">Se registró</th><th>Acciones</th></tr>${rows}</table></section>
@@ -562,12 +573,15 @@ const AVISOS={'auth/invalid-email':'Ese correo no está bien escrito.',
  'auth/unauthorized-domain':'Falta autorizar este enlace en Firebase (Authentication → Settings → Dominios autorizados).',
  'auth/operation-not-allowed':'Ese modo de entrar no está activado en Firebase.'};
 const aviso=(t,bien)=>{g('gerr').textContent=t;g('gerr').classList.toggle('ok',!!bien);
-  if(!t){g('gmailerr').textContent='';g('gpasserr').textContent='';g('gnombreerr').textContent='';g('gconferr').textContent=''}};
+  if(!t){g('gmailerr').textContent='';g('gpasserr').textContent='';g('gnombreerr').textContent='';g('gconferr').textContent='';g('gdatoserr').textContent=''}};
 const EN_CAMPO={'auth/invalid-email':'gmailerr','auth/weak-password':'gpasserr','auth/wrong-password':'gpasserr','auth/missing-password':'gpasserr'};
 const falla=e=>{const c=EN_CAMPO[e.code],m=AVISOS[e.code]||('No se pudo entrar ('+e.code+').');c?g(c).textContent=m:aviso(m)};
 const correo=()=>g('gmail').value.trim(), clave=()=>g('gpass').value;
 const completo=()=>{aviso('');let ok=true;
-  if(modo==='crear'&&!g('gnombre').value.trim()){g('gnombreerr').textContent='Escribe tu nombre.';ok=false}
+  if(modo==='crear'){
+    if(!g('gnombre').value.trim()||!g('gapellido').value.trim()){g('gnombreerr').textContent='Escribe tu nombre y tu apellido.';ok=false}
+    if(!g('gnac').value||!g('ggen').value){g('gdatoserr').textContent='Completa la fecha de nacimiento y el género.';ok=false}
+  }
   if(!g('gmail').checkValidity()){g('gmailerr').textContent='Escribe un correo válido.';ok=false}
   const k=clave();
   if(modo==='crear'){
@@ -591,7 +605,7 @@ window.setModo=m=>{modo=m;const c=m==='crear';
   aviso('');g('gmail').focus()};
 g('gnew').onclick=()=>setModo(modo==='crear'?'entrar':'crear');
 g('gform').onsubmit=ev=>{ev.preventDefault();aviso('');if(!completo())return;
-  if(modo==='crear')window.nombreNuevo=g('gnombre').value.trim();
+  if(modo==='crear')window.regDatos={nombre:g('gnombre').value.trim(),apellido:g('gapellido').value.trim(),apodo:g('gapodo').value.trim(),nacimiento:g('gnac').value,genero:g('ggen').value};
   (modo==='crear'?createUserWithEmailAndPassword:signInWithEmailAndPassword)(auth,correo(),clave()).catch(falla)};
 g('golvide').onclick=()=>{aviso('');const r=g('recerr');r.className='ferr';r.textContent='';
   g('recmail').value=correo();g('rec').showModal()};
@@ -619,9 +633,13 @@ onAuthStateChanged(auth,async u=>{
     if(us.exists()&&us.data().activo===false){
       g('gerr').textContent='Tu cuenta está desactivada. Habla con la administradora.';
       signOut(auth);return}
-    window.nombrePerfil=(us.exists()&&us.data().nombre)||u.displayName||window.nombreNuevo||'';
+    const datosReg=us.exists()?us.data():(window.regDatos||{});
+    window.generoPerfil=datosReg.genero||'';
+    window.nombrePerfil=datosReg.apodo||[datosReg.nombre,datosReg.apellido].filter(Boolean).join(' ')||u.displayName||'';
+    if(window.esAdminSolo){window.nombrePerfil='Admin de Melvu';window.generoPerfil='m'}
     const hogar=us.exists()&&us.data().hogar?us.data().hogar:u.uid;
-    if(!us.exists())await setDoc(uref,{hogar,correo:u.email||'',nombre:u.displayName||window.nombreNuevo||'',creado:new Date().toISOString()});
+    const dr=window.regDatos||{};
+    if(!us.exists())await setDoc(uref,{hogar,correo:u.email||'',nombre:dr.nombre||u.displayName||'',apellido:dr.apellido||'',apodo:dr.apodo||'',nacimiento:dr.nacimiento||'',genero:dr.genero||'',creado:new Date().toISOString()});
     ref=doc(db,'hogares',hogar);
     const lioDatos=e=>{g('gerr').textContent=String(e.code).includes('permission')
       ?'Entraste bien, pero la base de datos está bloqueando la lectura. En Firebase ve a Firestore Database → Reglas, pega las reglas que te pasaron y toca Publicar.'
