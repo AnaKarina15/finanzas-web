@@ -65,13 +65,23 @@ label.in{display:flex;gap:8px;align-items:center;font-weight:500}label.in input{
 .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
 footer{text-align:center;color:var(--mute);font-size:12.5px;padding:16px 12px 30px}
 footer b{font-family:var(--serif);font-weight:400;font-size:15px;color:var(--vio)}
-#gate{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px}
-.gbox{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:28px 26px;max-width:420px;text-align:center;box-shadow:0 6px 24px rgba(60,40,70,.1)}
+#gate{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;grid-template-columns:1fr 1fr;overflow:auto}
+.gbox{align-self:center;justify-self:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:30px 28px;width:min(420px,92%);text-align:center;box-shadow:0 6px 24px rgba(60,40,70,.1);margin:24px 0}
+.gart{background:linear-gradient(165deg,#4a2f5c,#2f1d3d);color:#efe6f6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:30px}
+.gart svg{max-width:400px;max-height:62vh}
+.gart p{font-family:var(--serif);font-size:21px;line-height:1.45;text-align:center;color:#f3ebf8;margin:0}
+@media (max-width:860px){#gate{grid-template-columns:1fr}.gart{display:none}}
 .gbox h1{font-family:var(--serif);font-weight:400;font-size:30px;color:var(--vio);margin:0 0 10px}
 .gbox h1 em{color:#c9a15a;font-style:italic}
 .gbox p{color:var(--mute);font-size:14px;line-height:1.6;margin:0 0 18px}
 .gbox button{font-size:16px;padding:12px 22px}
-.gerr{color:var(--bad);min-height:18px;margin:14px 0 0!important}
+.osep{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:12.5px;margin:18px 0 14px}
+.osep::before,.osep::after{content:"";flex:1;height:1px;background:var(--line)}
+#gform input{margin-bottom:8px;text-align:center}
+.gacts{display:flex;gap:8px;margin-top:4px}.gacts button{flex:1;font-size:15px;padding:10px}
+#golvide{margin-top:8px;font-size:12.5px;text-decoration:underline}
+.gerr{color:var(--bad);min-height:18px;margin:12px 0 0!important;font-size:13px;line-height:1.5}
+.gerr.ok{color:var(--ok)}
 #quienw{display:flex;gap:10px;align-items:center;color:#e9ddf2;font-size:13px}
 .hint{font-size:12.5px;color:var(--mute);margin:8px 2px}
 @media (max-width:640px){
@@ -99,9 +109,62 @@ footer b{font-family:var(--serif);font-weight:400;font-size:15px;color:var(--vio
 <div id="gate">
   <div class="gbox">
     <h1>Mis <em>finanzas</em></h1>
-    <p>Ingresos, gastos, deudas y préstamos mes a mes.<br>Entra con tu cuenta de Google y los verás desde el computador o el celular.</p>
+    <p>Ingresos, gastos, deudas y préstamos mes a mes.<br>Entra y los verás desde el computador o el celular.</p>
     <button id="gbtn">Entrar con Google</button>
+    <div class="osep"><span>o con tu correo</span></div>
+    <form id="gform" autocomplete="on">
+      <input id="gmail" type="email" placeholder="Tu correo" required autocomplete="email">
+      <input id="gpass" type="password" placeholder="Tu contraseña" required minlength="6" autocomplete="current-password">
+      <div class="gacts"><button type="submit">Entrar</button><button type="button" class="soft" id="gnew">Crear cuenta</button></div>
+    </form>
+    <button type="button" class="ghost" id="golvide">Olvidé mi contraseña</button>
     <p class="gerr" id="gerr"></p>
+  </div>
+  <div class="gart" aria-hidden="true">
+    <svg viewBox="0 0 420 460" width="100%" height="100%" preserveAspectRatio="xMidYMid meet">
+      <circle cx="210" cy="215" r="185" fill="#ffffff" opacity=".06"/>
+      <circle cx="210" cy="215" r="140" fill="#ffffff" opacity=".05"/>
+      <rect x="58" y="86" width="304" height="232" rx="24" fill="#fffdf9"/>
+      <rect x="82" y="112" width="104" height="11" rx="5" fill="#3d2748" opacity=".75"/>
+      <g>
+        <rect x="82" y="146" width="30" height="30" rx="10" fill="#17a673"/>
+        <path d="M89 161l5 5 10-11" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="124" y="153" width="118" height="9" rx="4.5" fill="#e7dff2"/>
+        <rect x="276" y="153" width="62" height="9" rx="4.5" fill="#d6c9ea"/>
+      </g>
+      <g>
+        <rect x="82" y="194" width="30" height="30" rx="10" fill="#17a673"/>
+        <path d="M89 209l5 5 10-11" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="124" y="201" width="92" height="9" rx="4.5" fill="#e7dff2"/>
+        <rect x="286" y="201" width="52" height="9" rx="4.5" fill="#d6c9ea"/>
+      </g>
+      <g>
+        <rect x="83" y="243" width="28" height="28" rx="9" fill="none" stroke="#cbbfe0" stroke-width="2.4"/>
+        <rect x="124" y="249" width="132" height="9" rx="4.5" fill="#efe9f7"/>
+        <rect x="292" y="249" width="46" height="9" rx="4.5" fill="#e4dbf1"/>
+      </g>
+      <rect x="58" y="344" width="304" height="14" rx="7" fill="#ffffff" opacity=".22"/>
+      <rect x="58" y="344" width="188" height="14" rx="7" fill="#c9a15a"/>
+      <g transform="translate(286 368)">
+        <ellipse cx="0" cy="56" rx="54" ry="15" fill="#000" opacity=".12"/>
+        <g fill="#c9a15a">
+          <ellipse cx="0" cy="48" rx="42" ry="13"/><rect x="-42" y="34" width="84" height="14"/>
+          <ellipse cx="0" cy="34" rx="42" ry="13"/>
+        </g>
+        <ellipse cx="0" cy="34" rx="42" ry="13" fill="#e3c58a"/>
+        <g fill="#c9a15a" transform="translate(0 -26)">
+          <ellipse cx="0" cy="26" rx="34" ry="11"/><rect x="-34" y="14" width="68" height="12"/>
+          <ellipse cx="0" cy="14" rx="34" ry="11"/>
+        </g>
+        <ellipse cx="0" cy="-12" rx="34" ry="11" fill="#e3c58a"/>
+      </g>
+      <g transform="translate(66 372)" fill="#ffffff" opacity=".92">
+        <rect x="0" y="16" width="20" height="44" rx="5"/>
+        <rect x="30" y="4" width="20" height="56" rx="5" opacity=".75"/>
+        <rect x="60" y="28" width="20" height="32" rx="5" opacity=".55"/>
+      </g>
+    </svg>
+    <p>Todo en un solo lugar,<br>mes a mes.</p>
   </div>
 </div>
 <header>
@@ -317,7 +380,7 @@ render();
 </script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendPasswordResetEmail} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {getFirestore,doc,getDoc,setDoc,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -332,8 +395,33 @@ const firebaseConfig = {
 const app=initializeApp(firebaseConfig), auth=getAuth(app), db=getFirestore(app);
 const g=id=>document.getElementById(id);
 let ref=null, listo=false, espera=null;
-g('gbtn').onclick=()=>{g('gerr').textContent='';
-  signInWithPopup(auth,new GoogleAuthProvider()).catch(e=>{g('gerr').textContent='No se pudo entrar ('+e.code+'). Intenta de nuevo.'})};
+const AVISOS={'auth/invalid-email':'Ese correo no está bien escrito.',
+ 'auth/missing-password':'Escribe tu contraseña.',
+ 'auth/weak-password':'La contraseña debe tener al menos 6 caracteres.',
+ 'auth/email-already-in-use':'Ese correo ya tiene cuenta. Toca Entrar.',
+ 'auth/invalid-credential':'Correo o contraseña incorrectos.',
+ 'auth/wrong-password':'Esa contraseña no es.',
+ 'auth/user-not-found':'No hay cuenta con ese correo. Toca Crear cuenta.',
+ 'auth/too-many-requests':'Muchos intentos seguidos. Espera un momento.',
+ 'auth/popup-closed-by-user':'Cerraste la ventana de Google.',
+ 'auth/popup-blocked':'El navegador bloqueó la ventana de Google. Permite las ventanas emergentes.',
+ 'auth/network-request-failed':'Sin conexión. Revisa tu internet.',
+ 'auth/unauthorized-domain':'Falta autorizar este enlace en Firebase (Authentication → Settings → Dominios autorizados).',
+ 'auth/operation-not-allowed':'Ese modo de entrar no está activado en Firebase.'};
+const aviso=(t,bien)=>{g('gerr').textContent=t;g('gerr').classList.toggle('ok',!!bien)};
+const falla=e=>aviso(AVISOS[e.code]||('No se pudo entrar ('+e.code+').'));
+const correo=()=>g('gmail').value.trim(), clave=()=>g('gpass').value;
+const completo=()=>{if(!g('gmail').checkValidity()){aviso('Escribe un correo válido.');return false}
+  if(clave().length<6){aviso('La contraseña debe tener al menos 6 caracteres.');return false}return true};
+g('gbtn').onclick=()=>{aviso('');
+  signInWithPopup(auth,new GoogleAuthProvider()).catch(falla)};
+g('gform').onsubmit=ev=>{ev.preventDefault();aviso('');
+  if(completo())signInWithEmailAndPassword(auth,correo(),clave()).catch(falla)};
+g('gnew').onclick=()=>{aviso('');
+  if(completo())createUserWithEmailAndPassword(auth,correo(),clave()).catch(falla)};
+g('golvide').onclick=()=>{aviso('');
+  if(!g('gmail').checkValidity())return aviso('Escribe tu correo arriba y vuelve a tocar aquí.');
+  sendPasswordResetEmail(auth,correo()).then(()=>aviso('Te enviamos un correo para cambiar la contraseña. Revisa tu bandeja y el correo no deseado.',true)).catch(falla)};
 window.salirNube=()=>signOut(auth);
 onAuthStateChanged(auth,async u=>{
   if(!u){ref=null;listo=false;window.alSalir();return}
