@@ -160,6 +160,11 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
     <p>Ingresos, gastos, deudas y préstamos mes a mes.<br>Entra y los verás desde el computador o el celular.</p>
     <form id="gform" autocomplete="on" novalidate>
       <p class="hint" id="gmodo" style="display:none;text-align:left;margin:0 2px 2px;font-size:13px"></p>
+      <div id="gcrearw" style="display:none">
+        <label class="glab" for="gnombre">Tu nombre</label>
+        <input id="gnombre" maxlength="60" placeholder="Como quieres que te salude la app" autocomplete="name">
+        <p class="ferr" id="gnombreerr"></p>
+      </div>
       <label class="glab" for="gmail">Correo</label>
       <input id="gmail" type="email" placeholder="tucorreo@ejemplo.com" required autocomplete="email">
       <p class="ferr" id="gmailerr"></p>
@@ -169,6 +174,11 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
         <button type="button" id="gver" aria-label="Mostrar la contraseña" title="Mostrar la contraseña"></button>
       </div>
       <p class="ferr" id="gpasserr"></p>
+      <div id="gconfw" style="display:none">
+        <label class="glab" for="gconf">Repite la contraseña</label>
+        <input id="gconf" type="password" placeholder="Escríbela otra vez" autocomplete="new-password">
+        <p class="ferr" id="gconferr"></p>
+      </div>
       <button type="submit" id="gentrar" class="gentrar">Entrar</button>
     </form>
     <div class="glinks">
@@ -545,13 +555,18 @@ const AVISOS={'auth/invalid-email':'Ese correo no está bien escrito.',
  'auth/unauthorized-domain':'Falta autorizar este enlace en Firebase (Authentication → Settings → Dominios autorizados).',
  'auth/operation-not-allowed':'Ese modo de entrar no está activado en Firebase.'};
 const aviso=(t,bien)=>{g('gerr').textContent=t;g('gerr').classList.toggle('ok',!!bien);
-  if(!t){g('gmailerr').textContent='';g('gpasserr').textContent=''}};
+  if(!t){g('gmailerr').textContent='';g('gpasserr').textContent='';g('gnombreerr').textContent='';g('gconferr').textContent=''}};
 const EN_CAMPO={'auth/invalid-email':'gmailerr','auth/weak-password':'gpasserr','auth/wrong-password':'gpasserr','auth/missing-password':'gpasserr'};
 const falla=e=>{const c=EN_CAMPO[e.code],m=AVISOS[e.code]||('No se pudo entrar ('+e.code+').');c?g(c).textContent=m:aviso(m)};
 const correo=()=>g('gmail').value.trim(), clave=()=>g('gpass').value;
 const completo=()=>{aviso('');let ok=true;
+  if(modo==='crear'&&!g('gnombre').value.trim()){g('gnombreerr').textContent='Escribe tu nombre.';ok=false}
   if(!g('gmail').checkValidity()){g('gmailerr').textContent='Escribe un correo válido.';ok=false}
-  if(clave().length<6){g('gpasserr').textContent='La contraseña debe tener al menos 6 caracteres.';ok=false}
+  const k=clave();
+  if(modo==='crear'){
+    if(k.length<8||!/[A-ZÁÉÍÓÚÑ]/.test(k)||!/[a-záéíóúñ]/.test(k)||!/[0-9]/.test(k)){g('gpasserr').textContent='Mínimo 8 caracteres, con una mayúscula, una minúscula y un número.';ok=false}
+    else if(g('gconf').value!==k){g('gconferr').textContent='Las contraseñas no coinciden.';ok=false}
+  }else if(k.length<6){g('gpasserr').textContent='La contraseña debe tener al menos 6 caracteres.';ok=false}
   return ok};
 g('gbtn').onclick=()=>{aviso('');
   signInWithPopup(auth,new GoogleAuthProvider()).catch(falla)};
@@ -562,11 +577,14 @@ window.setModo=m=>{modo=m;const c=m==='crear';
   g('gnewtxt').textContent=c?'Entrar':'Crear cuenta';
   g('golvide').style.visibility=c?'hidden':'visible';
   g('gpass').setAttribute('autocomplete',c?'new-password':'current-password');
+  g('gcrearw').style.display=g('gconfw').style.display=c?'':'none';
+  g('gpass').placeholder=c?'Mínimo 8: mayúscula, minúscula y número':'Mínimo 6 caracteres';
   g('gmodo').textContent=c?'Elige el correo y la contraseña con los que entrarás a melvu.':'';
   g('gmodo').style.display=c?'block':'none';
   aviso('');g('gmail').focus()};
 g('gnew').onclick=()=>setModo(modo==='crear'?'entrar':'crear');
 g('gform').onsubmit=ev=>{ev.preventDefault();aviso('');if(!completo())return;
+  if(modo==='crear')window.nombreNuevo=g('gnombre').value.trim();
   (modo==='crear'?createUserWithEmailAndPassword:signInWithEmailAndPassword)(auth,correo(),clave()).catch(falla)};
 g('golvide').onclick=()=>{aviso('');const r=g('recerr');r.className='ferr';r.textContent='';
   g('recmail').value=correo();g('rec').showModal()};
@@ -593,9 +611,9 @@ onAuthStateChanged(auth,async u=>{
     if(us.exists()&&us.data().activo===false){
       g('gerr').textContent='Tu cuenta está desactivada. Habla con la administradora.';
       signOut(auth);return}
-    window.nombrePerfil=(us.exists()&&us.data().nombre)||u.displayName||'';
+    window.nombrePerfil=(us.exists()&&us.data().nombre)||u.displayName||window.nombreNuevo||'';
     const hogar=us.exists()&&us.data().hogar?us.data().hogar:u.uid;
-    if(!us.exists())await setDoc(uref,{hogar,correo:u.email||'',nombre:u.displayName||'',creado:new Date().toISOString()});
+    if(!us.exists())await setDoc(uref,{hogar,correo:u.email||'',nombre:u.displayName||window.nombreNuevo||'',creado:new Date().toISOString()});
     ref=doc(db,'hogares',hogar);
     const lioDatos=e=>{g('gerr').textContent=String(e.code).includes('permission')
       ?'Entraste bien, pero la base de datos está bloqueando la lectura. En Firebase ve a Firestore Database → Reglas, pega las reglas que te pasaron y toca Publicar.'
