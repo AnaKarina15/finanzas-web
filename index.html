@@ -6,9 +6,9 @@
 <title>melvu · Mis finanzas</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#2a2233;--mute:#7a6f80;--line:#e9e1d6;--bg:#faf6ef;--card:#fffdf9;--vio:#5b3a6b;--vio2:#f1e8f1;--ok:#17a673;--ok2:#d9f5e8;--warn:#b07a2a;--warn2:#f8edd6;--bad:#b5533c;--bad2:#f9e6df;--cy:#3d6b78;--cy2:#e3eef0;--serif:'Fraunces',Georgia,'Palatino Linotype',serif}
+:root{--ink:#2A1C38;--mute:#5B5566;--line:#E2DEE6;--bg:#F6F5FA;--card:#FFFFFF;--vio:#5A2DCB;--vio2:#EEE8FB;--ok:#1E6B43;--ok2:#E6F0EA;--warn:#5B5566;--warn2:#ECE9EF;--bad:#B3261E;--bad2:#FBEAE8;--cy:#2A1C38;--cy2:#ECE9EF;--linectl:#8A8496;--serif:'Archivo',system-ui,sans-serif}
 *{box-sizing:border-box}
 body{margin:0;font-family:"Segoe UI",system-ui,Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:15px}
 header{background:#3d2748;border-bottom:4px solid #c9a15a;color:#fff;padding:18px 22px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
@@ -149,6 +149,42 @@ header .marca{display:inline-block;font-weight:700;border-bottom:3px double #c9a
  dialog{padding:16px}.acts button{flex:1}
 }
 @media print{body>*{display:none!important}body{background:#fff}dialog#rep{display:block!important;position:static;width:auto;max-width:none;padding:0}dialog#rep .acts{display:none}}
+
+/* ===== Cuentas claras (sistema visual de melvu) ===== */
+body{font-family:'Archivo',system-ui,sans-serif}
+h1,h2,h3,.sub2,.gfrase,dialog h2{font-variation-settings:'wdth' 112;letter-spacing:-.01em}
+.marca,header .marca,.gbox .marca{font-variation-settings:'wdth' 125;letter-spacing:-.03em;font-weight:600;font-style:normal}
+header{background:var(--bg);border-bottom:1px solid var(--line);color:var(--ink);padding:14px 22px}
+header h1{color:var(--ink)}
+header .marca{border-bottom:3px double var(--ink);padding-bottom:2px;font-size:26px}
+header small,.serifita{color:var(--mute)}
+.serifita{font-style:normal;font-variation-settings:'wdth' 112}
+.serifita em,.sub2 em,.gbox h1 em,header h1 em{color:var(--mute);font-style:italic}
+#quienw{color:var(--ink)}
+.hbtn{background:var(--card);color:var(--ink);border:1px solid var(--linectl)}
+.hbtn:hover{background:var(--vio2)}
+.gbox .marca{border-bottom-color:var(--ink);color:var(--ink)}
+button.gold{background:var(--vio);box-shadow:none}
+button.gold:hover{background:#4722A6}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--vio);outline-offset:2px}
+.tabs button.on{color:var(--vio);border-bottom:3px solid var(--vio);font-weight:600}
+.card{background:transparent;border:1px solid transparent;border-radius:0;box-shadow:none;border-top:1px solid var(--ink);padding:8px 2px 2px}
+.card span{color:var(--mute)}
+.card b{font-variation-settings:'wdth' 75;font-weight:600;font-size:26px;color:var(--ink)}
+.c-ok b,.c-vio b,.c-cy b,.c-warn b{color:var(--ink)}
+.c-bad{background:transparent}.c-bad b{color:var(--bad)}
+section{background:transparent;border:0;border-radius:0;box-shadow:none;padding:0 2px 6px}
+section h2{border-bottom:1px solid var(--ink);padding-bottom:7px;font-size:17px}
+.amt{font-weight:600}
+.bar{background:#D8D3DF}.bar i{background:var(--mute)}
+tr.tot td{background:transparent;border-top:1px solid var(--ink);font-weight:600}
+tr.click:hover{background:var(--vio2)}
+.t-done{background:var(--ok2);color:var(--ok)}
+.gventajas li::before{color:#6BD19A}
+.gart{background:#2A1C38}
+.gart .gfrase,.gventajas{color:#F1EEF6}
+.gventajas{color:#B7B1C3}
+footer b,.gcred b{font-family:'Archivo';font-variation-settings:'wdth' 112;font-weight:600;color:var(--ink)}
 </style>
 </head>
 <body>
