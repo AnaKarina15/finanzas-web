@@ -8,22 +8,22 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#2a2233;--mute:#7a6f80;--line:#e9e1d6;--bg:#faf6ef;--card:#fffdf9;--vio:#5b3a6b;--vio2:#f1e8f1;--ok:#17a673;--ok2:#d9f5e8;--warn:#b07a2a;--warn2:#f8edd6;--bad:#b5533c;--bad2:#f9e6df;--cy:#3d6b78;--cy2:#e3eef0;--serif:'Fraunces',Georgia,'Palatino Linotype',serif}
+:root{--ink:#2A1C38;--mute:#7a6f80;--line:#e9e1d6;--bg:#faf6ef;--card:#fffdf9;--vio:#5A2DCB;--vio2:#EEE8FB;--ok:#17a673;--ok2:#d9f5e8;--warn:#b07a2a;--warn2:#f8edd6;--bad:#B3261E;--bad2:#FBEAE8;--cy:#3d6b78;--cy2:#e3eef0;--serif:'Fraunces',Georgia,'Palatino Linotype',serif}
 *{box-sizing:border-box}
 body{margin:0;font-family:"Segoe UI",system-ui,Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:15px}
-header{background:#3d2748;border-bottom:4px solid #c9a15a;color:#fff;padding:18px 22px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+header{background:#2A1C38;border-bottom:4px solid #c9a15a;color:#fff;padding:18px 22px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
 header h1{margin:0;font-size:30px;font-family:var(--serif);font-weight:400;letter-spacing:.01em}header h1 em{color:#e3c58a;font-style:italic}
 header small{opacity:.9}
 main{max-width:1100px;margin:0 auto;padding:26px 16px 16px}
 button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:8px 14px;background:var(--vio);color:#fff;font-weight:600}
 button.soft{background:var(--vio2);color:var(--vio)}
-button.gold{background:#6d3f86;color:#fff;box-shadow:0 2px 6px rgba(109,63,134,.35)}button.gold:hover{background:#7d4b98}
+button.gold{background:var(--vio);color:#fff;box-shadow:0 2px 6px rgba(90,45,203,.3)}button.gold:hover{background:#4722A6}
 button.ghost{background:transparent;color:var(--mute);padding:4px 8px;font-weight:500}
 button.ghost:hover{background:var(--vio2)}
 header button{background:rgba(255,255,255,.14);font-weight:500}
 .tabs{display:flex;gap:8px;margin-bottom:22px;flex-wrap:wrap}
 .tabs{border-bottom:1px solid var(--line)}.tabs button{background:transparent;color:var(--mute);border:0;border-bottom:3px solid transparent;border-radius:0;padding:8px 4px;margin-right:14px}
-.tabs button.on{color:var(--vio);border-bottom-color:#c9a15a}
+.tabs button.on{color:var(--vio);border-bottom-color:var(--vio)}
 .months{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:12px}
 .months button{border-radius:999px;white-space:nowrap;background:#fff;color:var(--ink);border:1px solid var(--line);font-weight:500;text-transform:capitalize}
 .months button.on{background:var(--vio);color:#fff;border-color:var(--vio);font-weight:700}
@@ -149,6 +149,7 @@ header .marca{display:inline-block;font-weight:700;border-bottom:3px double #c9a
  dialog{padding:16px}.acts button{flex:1}
 }
 @media print{body>*{display:none!important}body{background:#fff}dialog#rep{display:block!important;position:static;width:auto;max-width:none;padding:0}dialog#rep .acts{display:none}}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--vio);outline-offset:2px}
 </style>
 </head>
 <body>
