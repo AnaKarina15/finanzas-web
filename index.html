@@ -95,6 +95,8 @@ header .marca{display:inline-block;border-bottom:3px double #c9a15a;padding-bott
 .gentrar{width:100%;margin-top:18px;font-size:15.5px;padding:12px}
 .glinks{display:flex;justify-content:space-between;gap:8px;margin-top:12px;flex-wrap:wrap}
 .glinks .ghost{font-size:12.5px;padding:4px 2px}
+.gpreg{display:flex;align-items:center;gap:5px;font-size:12.5px;color:var(--mute)}
+.gpreg .ghost{padding:4px 2px;color:var(--vio)}
 .glinks .ghost b{text-decoration:underline}
 #golvide{text-decoration:underline}
 .gcred{position:absolute;left:0;bottom:12px;width:50%;text-align:center;font-size:12px;color:var(--mute);margin:0}
@@ -167,7 +169,7 @@ header .marca{display:inline-block;border-bottom:3px double #c9a15a;padding-bott
       <button type="submit" class="gentrar">Entrar</button>
     </form>
     <div class="glinks">
-      <button type="button" class="ghost" id="gnew">¿Primera vez? <b>Crear cuenta</b></button>
+      <span class="gpreg">¿Primera vez? <button type="button" class="ghost" id="gnew"><b>Crear cuenta</b></button></span>
       <button type="button" class="ghost" id="golvide">Olvidé mi contraseña</button>
     </div>
     <div class="osep"><span>o</span></div>
