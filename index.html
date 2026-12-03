@@ -111,6 +111,7 @@ header .marca{display:inline-block;font-weight:700;border-bottom:3px double #c9a
 .gerr{color:var(--bad);min-height:18px;margin:12px 0 0!important;font-size:13px;line-height:1.5}
 .gerr.ok{color:var(--ok)}
 .ferr{color:var(--bad);font-size:12px;text-align:left;margin:4px 2px 0;min-height:0}
+.ferr.ok2{color:var(--ok);font-size:13px}
 #quienw{display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:#e9ddf2;font-size:13px}
 .hbtn{background:rgba(255,255,255,.14);color:#fff;font-weight:500;font-size:13px;padding:7px 12px}
 .hbtn:hover{background:rgba(255,255,255,.24)}
@@ -273,6 +274,15 @@ header .marca{display:inline-block;font-weight:700;border-bottom:3px double #c9a
 <dialog id="rep" class="big"><div id="rep-body"></div>
   <div class="acts"><button class="soft" onclick="rep.close()">Cerrar</button><button onclick="pdf()">Descargar PDF</button></div>
 </dialog>
+
+<dialog id="rec"><div>
+  <h2 style="margin:0 0 6px">Recuperar contraseña</h2>
+  <p class="hint" style="font-size:13px;margin:0 0 4px">Te enviamos un correo con un enlace para crear una contraseña nueva.</p>
+  <label class="glab" for="recmail">Correo</label>
+  <input id="recmail" type="email" placeholder="tucorreo@ejemplo.com" autocomplete="email">
+  <p class="ferr" id="recerr"></p>
+  <div class="acts"><button type="button" class="soft" onclick="rec.close()">Cerrar</button><button type="button" id="recenviar">Enviar el enlace</button></div>
+</div></dialog>
 
 <script>
 const KEY='mis-finanzas-v1', START='2026-12';
@@ -494,9 +504,15 @@ g('gform').onsubmit=ev=>{ev.preventDefault();aviso('');
   if(completo())signInWithEmailAndPassword(auth,correo(),clave()).catch(falla)};
 g('gnew').onclick=()=>{aviso('');
   if(completo())createUserWithEmailAndPassword(auth,correo(),clave()).catch(falla)};
-g('golvide').onclick=()=>{aviso('');
-  if(!g('gmail').checkValidity())return aviso('Escribe tu correo arriba y vuelve a tocar aquí.');
-  sendPasswordResetEmail(auth,correo()).then(()=>aviso('Te enviamos un correo para cambiar la contraseña. Revisa tu bandeja y el correo no deseado.',true)).catch(falla)};
+g('golvide').onclick=()=>{aviso('');const r=g('recerr');r.className='ferr';r.textContent='';
+  g('recmail').value=correo();g('rec').showModal()};
+g('recenviar').onclick=()=>{const r=g('recerr');r.className='ferr';r.textContent='';
+  if(!g('recmail').value.trim()||!g('recmail').checkValidity()){r.textContent='Escribe un correo válido.';return}
+  g('recenviar').disabled=true;
+  sendPasswordResetEmail(auth,g('recmail').value.trim())
+    .then(()=>{r.className='ferr ok2';r.textContent='¡Enviado! Revisa tu bandeja de entrada y, si no aparece, el correo no deseado.'})
+    .catch(e=>{r.textContent=AVISOS[e.code]||('No se pudo enviar ('+e.code+').')})
+    .finally(()=>{g('recenviar').disabled=false})};
 const OJO='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>';
 const OJONO='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/><line x1="3" y1="21" x2="21" y2="3"/></svg>';
 g('gver').innerHTML=OJO;
