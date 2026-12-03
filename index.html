@@ -123,14 +123,8 @@ header .marca{display:inline-block;font-weight:700;border-bottom:3px double #c9a
 #perfil button{background:transparent;color:var(--ink);text-align:left;font-weight:500;font-size:13.5px;padding:9px 10px;border-radius:9px;width:100%}
 #perfil button:hover{background:var(--vio2)}
 #perfil .rojo{color:var(--bad)}
-#salirw .ask2{display:none}
-#salirw.ask>button{display:none}
-#salirw.ask .ask2{display:block;background:var(--bad2);border-radius:10px;padding:10px}
-.ask2 span{display:block;font-size:12.5px;font-weight:600;color:var(--bad);margin-bottom:8px}
-.ask2>div{display:flex;gap:6px}
-#perfil .ask2 button{flex:1;text-align:center;font-size:12.5px;padding:8px;background:#fff}
-#perfil .sisalir{background:var(--bad);color:#fff}
-#perfil .sisalir:hover{background:#9d3742}
+.peligro{background:var(--bad)}
+.peligro:hover{background:#9d3742}
 .hint{font-size:12.5px;color:var(--mute);margin:8px 2px}
 @media (max-width:1024px) and (min-width:641px){
  .cards{grid-template-columns:repeat(3,1fr)}
@@ -240,12 +234,7 @@ header .marca{display:inline-block;font-weight:700;border-bottom:3px double #c9a
       <p><b id="quiennom"></b><br><span id="quiencorreo"></span></p>
       <button onclick="cerrarPerfil();backup()" title="Baja un archivo con todo lo que llevas; sirve de respaldo o para pasarlo a otra app">⬇ Descargar mis datos</button>
       <button onclick="cerrarPerfil();$('imp').click()" title="Carga un archivo de datos en esta cuenta">⬆ Subir mis datos</button>
-      <div id="salirw">
-        <button class="rojo" onclick="$('salirw').classList.add('ask')">Salir</button>
-        <div class="ask2"><span>¿Segura que quieres salir?</span>
-          <div><button class="sisalir" onclick="cerrarPerfil();salirNube()">Sí, salir</button><button onclick="$('salirw').classList.remove('ask')">Quedarme</button></div>
-        </div>
-      </div>
+      <button class="rojo" onclick="cerrarPerfil();$('sal').showModal()">Salir</button>
     </div>
   </div>
   <input id="imp" type="file" accept=".json,application/json" hidden onchange="restore(this)">
@@ -283,6 +272,12 @@ header .marca{display:inline-block;font-weight:700;border-bottom:3px double #c9a
   <input id="recmail" type="email" placeholder="tucorreo@ejemplo.com" autocomplete="email">
   <p class="ferr" id="recerr"></p>
   <div class="acts"><button type="button" class="soft" onclick="rec.close()">Cerrar</button><button type="button" id="recenviar">Enviar el enlace</button></div>
+</div></dialog>
+
+<dialog id="sal"><div>
+  <h2 style="margin:0 0 6px">¿Quieres salir?</h2>
+  <p class="hint" style="font-size:13px;margin:0 0 4px">Tus datos quedan guardados en tu cuenta. Al volver a entrar, los encuentras igual.</p>
+  <div class="acts"><button type="button" class="soft" onclick="sal.close()">Quedarme</button><button type="button" class="peligro" onclick="sal.close();salirNube()">Sí, salir</button></div>
 </div></dialog>
 
 <script>
@@ -453,7 +448,7 @@ window.alCargarDatos=(d,u)=>{
   if(d&&Array.isArray(d.items)){S=d;S.incomes=S.incomes||[];S.paidIn=S.paidIn||{};S.pays=S.pays||{};S.items.forEach(x=>{if(!x.cat)x.cat='var'})}
   else S=JSON.parse(JSON.stringify(SEED));
   const primera=$('gate').style.display!=='none';cur=NOW<START?START:NOW;$('quien').textContent=u.displayName||u.email||'';$('quiennom').textContent=u.displayName||'Tu cuenta';$('quiencorreo').textContent=u.email||'';$('gate').style.display='none';render();if(primera)window.scrollTo(0,0)};
-window.cerrarPerfil=()=>{$('perfil').classList.remove('open');$('salirw').classList.remove('ask')};
+window.cerrarPerfil=()=>$('perfil').classList.remove('open');
 document.addEventListener('click',e=>{const w=$('quienw');if(w&&!w.contains(e.target))cerrarPerfil()});
 window.alSalir=()=>{if(window.setModo)setModo('entrar');S=JSON.parse(JSON.stringify(SEED));$('gate').style.display='';$('gerr').textContent=''};
 render();
