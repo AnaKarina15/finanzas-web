@@ -139,7 +139,7 @@ header .marca{display:inline-block;font-weight:700;border-bottom:3px double #CBA
  section{padding:4px 12px 10px;overflow-x:auto}section h2{font-size:17px}
  section table{min-width:430px}
  .pick select{flex:1;min-width:0}
- .pick button.gold{margin-left:0!important;width:100%}
+ .pick button.gold,.pick button.soft{margin-left:0!important;width:100%}
  .row{grid-template-columns:36px 1fr auto;gap:8px;padding:10px 0}
  .chk{width:34px;height:34px}
  .row>div:last-child{grid-column:2/4;justify-self:end;margin-top:-2px}
@@ -347,7 +347,7 @@ function viewMes(){const st=stats(cur),lt=lateTotal();
   const sub=l=>l.reduce((t,it)=>t+(paid(it,cur)!=null&&payMonth(it,cur)===cur?paid(it,cur):paid(it,cur)!=null?0:due(it,cur)),0);
   return `<div class="pick"><label>Año</label><select onchange="pickYear(this.value)">${[...new Set(months().map(m=>m.slice(0,4)))].map(y=>`<option ${y===cur.slice(0,4)?'selected':''}>${y}</option>`).join('')}</select>
    <label>Mes</label><select onchange="cur=this.value;render()">${months().filter(m=>m.slice(0,4)===cur.slice(0,4)).map(m=>`<option value="${m}" ${m===cur?'selected':''}>${mname(m).split(' ')[0]}${m===NOW?' (actual)':''}</option>`).join('')}</select>
-   <button class="gold" style="margin-left:auto" onclick="report('mes')">📄 Informe de ${mname(cur)}</button></div>
+   <button class="soft" style="margin-left:auto" onclick="report('mes')">Informe de ${mname(cur)}</button></div>
   <div class="cards">
    <div class="card c-cy"><span>Ingresos del mes</span><b>${fm(st.ing)}</b></div>
    <div class="card c-ok"><span>Pagado en ${mname(cur).split(' ')[0]}</span><b>${fm(st.pag)}</b></div>
