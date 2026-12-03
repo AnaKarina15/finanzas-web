@@ -66,10 +66,12 @@ label.in{display:flex;gap:8px;align-items:center;font-weight:500}label.in input{
 footer{text-align:center;color:var(--mute);font-size:12.5px;padding:16px 12px 30px}
 footer b{font-family:var(--serif);font-weight:400;font-size:15px;color:var(--vio)}
 #gate{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;grid-template-columns:1fr 1fr;overflow:auto}
-.gbox{align-self:center;justify-self:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:30px 28px;width:min(420px,92%);text-align:center;box-shadow:0 6px 24px rgba(60,40,70,.1);margin:24px 0}
+.gbox{align-self:center;justify-self:center;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:36px 34px 26px;width:min(460px,92%);text-align:center;box-shadow:0 6px 24px rgba(60,40,70,.1);margin:24px 0}
 .gart{background:linear-gradient(165deg,#4a2f5c,#2f1d3d);color:#efe6f6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:30px}
-.gart svg{max-width:400px;max-height:62vh}
-.gart p{font-family:var(--serif);font-size:21px;line-height:1.45;text-align:center;color:#f3ebf8;margin:0}
+.gart svg{max-width:380px;max-height:52vh}
+.gart .gfrase{font-family:var(--serif);font-size:22px;line-height:1.45;text-align:center;color:#f3ebf8;margin:0}
+.gventajas{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:14px;color:#dccfe8;text-align:left}
+.gventajas li::before{content:"✔";color:#e3c58a;margin-right:10px;font-weight:700}
 @media (max-width:860px){#gate{grid-template-columns:1fr}.gart{display:none}}
 .gbox h1{font-family:var(--serif);font-weight:400;font-size:30px;color:var(--vio);margin:0 0 10px}
 .gbox h1 em{color:#c9a15a;font-style:italic}
@@ -77,7 +79,19 @@ footer b{font-family:var(--serif);font-weight:400;font-size:15px;color:var(--vio
 .gbox button{font-size:16px;padding:12px 22px}
 .osep{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:12.5px;margin:18px 0 14px}
 .osep::before,.osep::after{content:"";flex:1;height:1px;background:var(--line)}
-#gform input{margin-bottom:8px;text-align:center}
+.glab{display:block;text-align:left;font-size:12.5px;font-weight:700;color:var(--mute);margin:14px 2px 5px}
+#gform input{padding:11px 13px}
+#gform input:focus{outline:2px solid #cdb6e8;border-color:var(--vio)}
+.gpassw{position:relative}
+.gpassw input{padding-right:64px}
+#gver{position:absolute;right:5px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--vio);font-weight:600;font-size:12.5px;padding:6px 9px;text-decoration:underline}
+.gentrar{width:100%;margin-top:18px;font-size:15.5px;padding:12px}
+.glinks{display:flex;justify-content:space-between;gap:8px;margin-top:12px;flex-wrap:wrap}
+.glinks .ghost{font-size:12.5px;padding:4px 2px}
+.glinks .ghost b{text-decoration:underline}
+#golvide{text-decoration:underline}
+.gcred{font-size:11.5px;color:var(--mute);margin:16px 0 0}
+.gcred b{font-family:var(--serif);font-weight:400;color:var(--vio)}
 .gacts{display:flex;gap:8px;margin-top:4px}.gacts button{flex:1;font-size:15px;padding:10px}
 #golvide{margin-top:8px;font-size:12.5px;text-decoration:underline}
 .gbtn-g{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;background:#fff;color:#3c4043;border:1px solid #dadce0;font-size:15px;padding:11px}
@@ -113,14 +127,23 @@ footer b{font-family:var(--serif);font-weight:400;font-size:15px;color:var(--vio
     <h1>Mis <em>finanzas</em></h1>
     <p>Ingresos, gastos, deudas y préstamos mes a mes.<br>Entra y los verás desde el computador o el celular.</p>
     <form id="gform" autocomplete="on" novalidate>
-      <input id="gmail" type="email" placeholder="Tu correo" required autocomplete="email">
-      <input id="gpass" type="password" placeholder="Tu contraseña" required minlength="6" autocomplete="current-password">
-      <div class="gacts"><button type="submit">Entrar</button><button type="button" class="soft" id="gnew">Crear cuenta</button></div>
+      <label class="glab" for="gmail">Correo</label>
+      <input id="gmail" type="email" placeholder="tucorreo@ejemplo.com" required autocomplete="email">
+      <label class="glab" for="gpass">Contraseña</label>
+      <div class="gpassw">
+        <input id="gpass" type="password" placeholder="Mínimo 6 caracteres" required minlength="6" autocomplete="current-password">
+        <button type="button" id="gver">Ver</button>
+      </div>
+      <button type="submit" class="gentrar">Entrar</button>
     </form>
-    <button type="button" class="ghost" id="golvide">Olvidé mi contraseña</button>
+    <div class="glinks">
+      <button type="button" class="ghost" id="gnew">¿Primera vez? <b>Crear cuenta</b></button>
+      <button type="button" class="ghost" id="golvide">Olvidé mi contraseña</button>
+    </div>
     <div class="osep"><span>o</span></div>
     <button id="gbtn" class="gbtn-g" type="button"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Entrar con Google</button>
     <p class="gerr" id="gerr"></p>
+    <p class="gcred">Hecho por <b>Ana Karina Rivera</b></p>
   </div>
   <div class="gart" aria-hidden="true">
     <svg viewBox="0 0 420 460" width="100%" height="100%" preserveAspectRatio="xMidYMid meet">
@@ -161,7 +184,12 @@ footer b{font-family:var(--serif);font-weight:400;font-size:15px;color:var(--vio
         <ellipse cx="0" cy="-11" rx="35" ry="11" fill="#e3c58a"/>
       </g>
     </svg>
-    <p>Todo en un solo lugar,<br>mes a mes.</p>
+    <p class="gfrase">Todo en un solo lugar, mes a mes.</p>
+    <ul class="gventajas">
+      <li>Marcas tus pagos con un toque</li>
+      <li>El saldo de cada deuda baja solo</li>
+      <li>Informes del mes y del año en PDF</li>
+    </ul>
   </div>
 </div>
 <header>
@@ -419,6 +447,7 @@ g('gnew').onclick=()=>{aviso('');
 g('golvide').onclick=()=>{aviso('');
   if(!g('gmail').checkValidity())return aviso('Escribe tu correo arriba y vuelve a tocar aquí.');
   sendPasswordResetEmail(auth,correo()).then(()=>aviso('Te enviamos un correo para cambiar la contraseña. Revisa tu bandeja y el correo no deseado.',true)).catch(falla)};
+g('gver').onclick=()=>{const c=g('gpass'),v=c.type==='password';c.type=v?'text':'password';g('gver').textContent=v?'Ocultar':'Ver';c.focus()};
 window.salirNube=()=>signOut(auth);
 onAuthStateChanged(auth,async u=>{
   if(!u){ref=null;listo=false;window.alSalir();return}
