@@ -110,6 +110,7 @@ header .marca{display:inline-block;font-weight:700;border-bottom:3px double #c9a
 .gbtn-g:hover{background:#f7f8f8}
 .gerr{color:var(--bad);min-height:18px;margin:12px 0 0!important;font-size:13px;line-height:1.5}
 .gerr.ok{color:var(--ok)}
+.ferr{color:var(--bad);font-size:12px;text-align:left;margin:4px 2px 0;min-height:0}
 #quienw{display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:#e9ddf2;font-size:13px}
 .hbtn{background:rgba(255,255,255,.14);color:#fff;font-weight:500;font-size:13px;padding:7px 12px}
 .hbtn:hover{background:rgba(255,255,255,.24)}
@@ -164,11 +165,13 @@ header .marca{display:inline-block;font-weight:700;border-bottom:3px double #c9a
     <form id="gform" autocomplete="on" novalidate>
       <label class="glab" for="gmail">Correo</label>
       <input id="gmail" type="email" placeholder="tucorreo@ejemplo.com" required autocomplete="email">
+      <p class="ferr" id="gmailerr"></p>
       <label class="glab" for="gpass">Contraseña</label>
       <div class="gpassw">
         <input id="gpass" type="password" placeholder="Mínimo 6 caracteres" required minlength="6" autocomplete="current-password">
         <button type="button" id="gver" aria-label="Mostrar la contraseña" title="Mostrar la contraseña"></button>
       </div>
+      <p class="ferr" id="gpasserr"></p>
       <button type="submit" class="gentrar">Entrar</button>
     </form>
     <div class="glinks">
@@ -476,11 +479,15 @@ const AVISOS={'auth/invalid-email':'Ese correo no está bien escrito.',
  'auth/network-request-failed':'Sin conexión. Revisa tu internet.',
  'auth/unauthorized-domain':'Falta autorizar este enlace en Firebase (Authentication → Settings → Dominios autorizados).',
  'auth/operation-not-allowed':'Ese modo de entrar no está activado en Firebase.'};
-const aviso=(t,bien)=>{g('gerr').textContent=t;g('gerr').classList.toggle('ok',!!bien)};
-const falla=e=>aviso(AVISOS[e.code]||('No se pudo entrar ('+e.code+').'));
+const aviso=(t,bien)=>{g('gerr').textContent=t;g('gerr').classList.toggle('ok',!!bien);
+  if(!t){g('gmailerr').textContent='';g('gpasserr').textContent=''}};
+const EN_CAMPO={'auth/invalid-email':'gmailerr','auth/weak-password':'gpasserr','auth/wrong-password':'gpasserr','auth/missing-password':'gpasserr'};
+const falla=e=>{const c=EN_CAMPO[e.code],m=AVISOS[e.code]||('No se pudo entrar ('+e.code+').');c?g(c).textContent=m:aviso(m)};
 const correo=()=>g('gmail').value.trim(), clave=()=>g('gpass').value;
-const completo=()=>{if(!g('gmail').checkValidity()){aviso('Escribe un correo válido.');return false}
-  if(clave().length<6){aviso('La contraseña debe tener al menos 6 caracteres.');return false}return true};
+const completo=()=>{aviso('');let ok=true;
+  if(!g('gmail').checkValidity()){g('gmailerr').textContent='Escribe un correo válido.';ok=false}
+  if(clave().length<6){g('gpasserr').textContent='La contraseña debe tener al menos 6 caracteres.';ok=false}
+  return ok};
 g('gbtn').onclick=()=>{aviso('');
   signInWithPopup(auth,new GoogleAuthProvider()).catch(falla)};
 g('gform').onsubmit=ev=>{ev.preventDefault();aviso('');
