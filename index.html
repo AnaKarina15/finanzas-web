@@ -244,8 +244,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
     <div id="perfil">
       <p><b id="quiennom"></b><br><span id="quiencorreo"></span></p>
       <button onclick="cerrarPerfil();abrirPerfil()">Mi perfil</button>
-      <button onclick="cerrarPerfil();backup()" title="Baja un archivo con todo lo que llevas; sirve de respaldo o para pasarlo a otra app">⬇ Descargar mis datos</button>
-      <button onclick="cerrarPerfil();$('imp').click()" title="Carga un archivo de datos en esta cuenta">⬆ Subir mis datos</button>
+      <button onclick="cerrarPerfil();backup()" title="Baja un archivo con todo lo que llevas; sirve de respaldo o para pasarlo a otra app" id="btn-desc">⬇ Descargar mis datos</button>
+      <button onclick="cerrarPerfil();$('imp').click()" title="Carga un archivo de datos en esta cuenta" id="btn-sub">⬆ Subir mis datos</button>
       <button class="rojo" onclick="cerrarPerfil();$('sal').showModal()">Salir</button>
     </div>
   </div>
@@ -319,6 +319,7 @@ const fm=n=>'$'+Math.round(n||0).toLocaleString('es-CO');
 const next=ym=>{let[y,m]=ym.split('-').map(Number);m++;if(m>12){m=1;y++}return y+'-'+String(m).padStart(2,'0')};
 const mname=ym=>{const[y,m]=ym.split('-');return['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'][m-1]+' '+y};
 function months(){const end=next(NOW>START?NOW:START);const r=[];for(let m=START;m<=end;m=next(m))r.push(m);return r}
+const SUBTITULO=document.querySelector('header small').innerHTML;
 S.paidIn=S.paidIn||{};
 const paid=(it,ym)=>(S.pays[it.id]||{})[ym];
 // mes en que realmente se pagó la cuota de ym (puede ser uno posterior si se pagó atrasada)
@@ -431,11 +432,12 @@ function viewAdmin(){
      <td><button class="ghost" onclick="adminSubir('${u.uid}','${esc(u.hogar||u.uid)}','${esc(u.nombre||u.correo||'')}')">Subir datos</button>
       ${(u.correo||'').toLowerCase()===miCorreo?'':`<button class="ghost" style="color:${off?'var(--ok)':'var(--bad)'}" onclick="adminEstado('${u.uid}',${off},'${esc(u.nombre||u.correo||'')}')">${off?'Activar':'Desactivar'}</button>`}
      </td></tr>`}).join('');
-  return `<div class="cards"><div class="card c-vio"><span>Personas registradas</span><b>${ADMINLIST.length}</b></div></div>
+  return `<p style="font-family:var(--serif);font-size:25px;margin:4px 2px 20px;color:var(--ink)">Panel de administración</p>
+   <div class="cards"><div class="card c-vio"><span>Personas registradas</span><b>${ADMINLIST.length}</b></div></div>
    <div class="acts" style="margin:0 0 12px;justify-content:flex-start"><button class="soft" onclick="ADMINLIST=null;render()">Actualizar</button></div>
    <section><h2>Personas</h2><table><tr><th>Nombre</th><th style="text-align:left">Correo</th><th style="text-align:left">Se registró</th><th>Acciones</th></tr>${rows}</table></section>
    <p class="hint">Solo tú ves esta pestaña. "Subir datos" reemplaza lo de esa cuenta por un archivo de Mis finanzas; "Desactivar" le impide entrar hasta que la actives de nuevo.</p>`}
-function go(t){tab=t;render();window.scrollTo(0,0)}
+function go(t){tab=window.esAdminSolo?'admin':t;render();window.scrollTo(0,0)}
 function render(){['mes','anio','ing','admin'].forEach(t=>$('tab-'+t).className=t===tab?'on':'');$('view').innerHTML=welcome()+(tab==='mes'?viewMes():tab==='anio'?viewAnio():tab==='admin'?viewAdmin():viewIng())}
 
 // ---------- agregar / editar ----------
@@ -517,10 +519,15 @@ window.alCargarDatos=(d,u)=>{
   else S=JSON.parse(JSON.stringify(SEED));
   const primera=$('gate').style.display!=='none';cur=NOW<START?START:NOW;
   const nomUI=window.nombrePerfil||u.displayName||u.email||'';
-  $('quien').textContent=nomUI;$('quiennom').textContent=nomUI||'Tu cuenta';$('quiencorreo').textContent=u.email||'';$('gate').style.display='none';render();if(primera)window.scrollTo(0,0)};
+  $('quien').textContent=nomUI;$('quiennom').textContent=nomUI||'Tu cuenta';$('quiencorreo').textContent=u.email||'';
+  const solo=!!window.esAdminSolo;
+  document.querySelector('.tabs').style.display=solo?'none':'';
+  $('btn-desc').style.display=$('btn-sub').style.display=solo?'none':'';
+  document.querySelector('header small').innerHTML=solo?'Panel de administración':SUBTITULO;
+  if(solo)tab='admin';else if(tab==='admin'&&!window.esAdmin)tab='mes';$('gate').style.display='none';render();if(primera)window.scrollTo(0,0)};
 window.cerrarPerfil=()=>$('perfil').classList.remove('open');
 document.addEventListener('click',e=>{const w=$('quienw');if(w&&!w.contains(e.target))cerrarPerfil()});
-window.alSalir=()=>{ADMINLIST=null;window.esAdmin=false;$('tab-admin').style.display='none';if(tab==='admin')tab='mes';if(window.setModo)setModo('entrar');S=JSON.parse(JSON.stringify(SEED));$('gate').style.display='';$('gerr').textContent=''};
+window.alSalir=()=>{ADMINLIST=null;window.esAdmin=false;window.esAdminSolo=false;document.querySelector('.tabs').style.display='';document.querySelector('header small').innerHTML=SUBTITULO;$('btn-desc').style.display=$('btn-sub').style.display='';$('tab-admin').style.display='none';if(tab==='admin')tab='mes';if(window.setModo)setModo('entrar');S=JSON.parse(JSON.stringify(SEED));$('gate').style.display='';$('gerr').textContent=''};
 render();
 </script>
 <script type="module">
@@ -604,6 +611,7 @@ window.salirNube=()=>signOut(auth);
 onAuthStateChanged(auth,async u=>{
   if(!u){ref=null;listo=false;window.alSalir();return}
   window.esAdmin=ADMINS.includes((u.email||'').toLowerCase());
+  window.esAdminSolo=((u.email||'').toLowerCase()==='admin@melvu.com');
   g('tab-admin').style.display=window.esAdmin?'':'none';
   try{
     const uref=doc(db,'usuarios',u.uid), us=await getDoc(uref);
