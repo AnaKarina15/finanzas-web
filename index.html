@@ -379,10 +379,8 @@ function viewIng(){return `<div class="cards"><div class="card c-cy"><span>Ingre
 
 function pickYear(y){const c=months().filter(m=>m.slice(0,4)===y);cur=c.includes(NOW)?NOW:y<NOW.slice(0,4)?c.at(-1):c[0];render()}
 function welcome(){if(S.items.length||S.incomes.length)return'';
-  return `<section style="border-color:var(--vio)"><h2>Bienvenida</h2>
-   <p class="hint" style="font-size:14px;line-height:1.6">Tu cuenta está vacía. Si tienes tu archivo de datos (<b>mis-datos.json</b>), tráelo y queda todo cargado:</p>
-   <div class="acts" style="justify-content:flex-start"><button onclick="$('imp').click()">⬆ Traer mis datos</button></div>
-   <p class="hint" style="font-size:14px;line-height:1.6">O empieza de cero: escribe tus ingresos en la pestaña <b>Ingresos</b> y tus gastos y deudas aquí en <b>Mes</b>.</p></section>`}
+  const n=($('quien').textContent||'').trim();
+  return `<section style="border-color:var(--vio);text-align:center"><p style="font-family:var(--serif);font-size:24px;margin:18px 10px;color:var(--ink)">¡Te damos la bienvenida${n?', <b>'+esc(n)+'</b>':''}!</p></section>`}
 function go(t){tab=t;render();window.scrollTo(0,0)}
 function render(){['mes','anio','ing'].forEach(t=>$('tab-'+t).className=t===tab?'on':'');$('view').innerHTML=welcome()+(tab==='mes'?viewMes():tab==='anio'?viewAnio():viewIng())}
 
