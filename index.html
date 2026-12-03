@@ -26,7 +26,7 @@ header button{background:rgba(255,255,255,.14);font-weight:500}
 .months button.on{background:var(--vio);color:#fff;border-color:var(--vio);font-weight:700}
 .months button.now:not(.on){border-color:var(--vio);color:var(--vio)}
 .pick{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}.pick label{margin:0;color:var(--mute)}.pick select{width:auto;min-width:110px;text-transform:capitalize;font-weight:600;color:var(--vio)}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
 .card{background:var(--card);border-radius:14px;padding:12px 14px;border:1px solid var(--line)}
 .card span{display:block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
 .card b{font-size:23px;font-weight:600;letter-spacing:-.01em;font-variant-numeric:tabular-nums;display:block;margin-top:4px}
@@ -102,6 +102,10 @@ footer b{font-family:var(--serif);font-weight:400;font-size:15px;color:var(--vio
 .hbtn{background:rgba(255,255,255,.14);color:#fff;font-weight:500;font-size:13px;padding:7px 12px}
 .hbtn:hover{background:rgba(255,255,255,.24)}
 .hint{font-size:12.5px;color:var(--mute);margin:8px 2px}
+@media (max-width:1024px) and (min-width:641px){
+ .cards{grid-template-columns:repeat(3,1fr)}
+ #view .acts button,#view>div>button{font-size:14px}
+}
 @media (max-width:640px){
  body{font-size:14px}
  header{padding:14px 16px}header h1{font-size:25px}
