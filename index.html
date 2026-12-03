@@ -164,6 +164,7 @@ header .marca{display:inline-block;font-weight:700;border-bottom:3px double #c9a
     <p class="sub2">Mis <em>finanzas</em></p>
     <p>Ingresos, gastos, deudas y préstamos mes a mes.<br>Entra y los verás desde el computador o el celular.</p>
     <form id="gform" autocomplete="on" novalidate>
+      <p class="hint" id="gmodo" style="display:none;text-align:left;margin:0 2px 2px;font-size:13px"></p>
       <label class="glab" for="gmail">Correo</label>
       <input id="gmail" type="email" placeholder="tucorreo@ejemplo.com" required autocomplete="email">
       <p class="ferr" id="gmailerr"></p>
@@ -176,7 +177,7 @@ header .marca{display:inline-block;font-weight:700;border-bottom:3px double #c9a
       <button type="submit" class="gentrar">Entrar</button>
     </form>
     <div class="glinks">
-      <span class="gpreg">¿Primera vez? <button type="button" class="ghost" id="gnew"><b>Crear cuenta</b></button></span>
+      <span class="gpreg"><span id="gpregtxt">¿Primera vez?</span> <button type="button" class="ghost" id="gnew"><b id="gnewtxt">Crear cuenta</b></button></span>
       <button type="button" class="ghost" id="golvide">Olvidé mi contraseña</button>
     </div>
     <div class="osep"><span>o</span></div>
@@ -456,7 +457,7 @@ window.alCargarDatos=(d,u)=>{
   cur=NOW<START?START:NOW;$('quien').textContent=u.displayName||u.email||'';$('quiennom').textContent=u.displayName||'Tu cuenta';$('quiencorreo').textContent=u.email||'';$('gate').style.display='none';render()};
 window.cerrarPerfil=()=>{$('perfil').classList.remove('open');$('salirw').classList.remove('ask')};
 document.addEventListener('click',e=>{const w=$('quienw');if(w&&!w.contains(e.target))cerrarPerfil()});
-window.alSalir=()=>{S=JSON.parse(JSON.stringify(SEED));$('gate').style.display='';$('gerr').textContent=''};
+window.alSalir=()=>{if(window.setModo)setModo('entrar');S=JSON.parse(JSON.stringify(SEED));$('gate').style.display='';$('gerr').textContent=''};
 render();
 </script>
 <script type="module">
@@ -500,10 +501,19 @@ const completo=()=>{aviso('');let ok=true;
   return ok};
 g('gbtn').onclick=()=>{aviso('');
   signInWithPopup(auth,new GoogleAuthProvider()).catch(falla)};
-g('gform').onsubmit=ev=>{ev.preventDefault();aviso('');
-  if(completo())signInWithEmailAndPassword(auth,correo(),clave()).catch(falla)};
-g('gnew').onclick=()=>{aviso('');
-  if(completo())createUserWithEmailAndPassword(auth,correo(),clave()).catch(falla)};
+let modo='entrar';
+window.setModo=m=>{modo=m;const c=m==='crear';
+  g('gentrar').textContent=c?'Crear mi cuenta':'Entrar';
+  g('gpregtxt').textContent=c?'¿Ya tienes cuenta?':'¿Primera vez?';
+  g('gnewtxt').textContent=c?'Entrar':'Crear cuenta';
+  g('golvide').style.visibility=c?'hidden':'visible';
+  g('gpass').setAttribute('autocomplete',c?'new-password':'current-password');
+  g('gmodo').textContent=c?'Elige el correo y la contraseña con los que entrarás a melvu.':'';
+  g('gmodo').style.display=c?'block':'none';
+  aviso('');g('gmail').focus()};
+g('gnew').onclick=()=>setModo(modo==='crear'?'entrar':'crear');
+g('gform').onsubmit=ev=>{ev.preventDefault();aviso('');if(!completo())return;
+  (modo==='crear'?createUserWithEmailAndPassword:signInWithEmailAndPassword)(auth,correo(),clave()).catch(falla)};
 g('golvide').onclick=()=>{aviso('');const r=g('recerr');r.className='ferr';r.textContent='';
   g('recmail').value=correo();g('rec').showModal()};
 g('recenviar').onclick=()=>{const r=g('recerr');r.className='ferr';r.textContent='';
