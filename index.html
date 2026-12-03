@@ -233,12 +233,14 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
     <button id="perfilbtn" class="hbtn" onclick="$('perfil').classList.toggle('open')"><span id="quien"></span> ▾</button>
     <div id="perfil">
       <p><b id="quiennom"></b><br><span id="quiencorreo"></span></p>
+      <button onclick="cerrarPerfil();abrirPerfil()">Mi perfil</button>
       <button onclick="cerrarPerfil();backup()" title="Baja un archivo con todo lo que llevas; sirve de respaldo o para pasarlo a otra app">⬇ Descargar mis datos</button>
       <button onclick="cerrarPerfil();$('imp').click()" title="Carga un archivo de datos en esta cuenta">⬆ Subir mis datos</button>
       <button class="rojo" onclick="cerrarPerfil();$('sal').showModal()">Salir</button>
     </div>
   </div>
   <input id="imp" type="file" accept=".json,application/json" hidden onchange="restore(this)">
+  <input id="impadmin" type="file" accept=".json,application/json" hidden onchange="adminArchivo(this)">
 </header>
 <main>
   <div class="tabs">
@@ -280,6 +282,15 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
   <h2 style="margin:0 0 6px">¿Quieres salir?</h2>
   <p class="hint" style="font-size:13px;margin:0 0 4px">Tus datos quedan guardados en tu cuenta. Al volver a entrar, los encuentras igual.</p>
   <div class="acts"><button type="button" class="soft" onclick="sal.close()">Quedarme</button><button type="button" class="peligro" onclick="sal.close();salirNube()">Sí, salir</button></div>
+</div></dialog>
+
+<dialog id="perf"><div>
+  <h2 style="margin:0 0 6px">Mi perfil</h2>
+  <label class="glab" for="pf-nombre">Tu nombre</label>
+  <input id="pf-nombre" maxlength="60" placeholder="Como quieres que te salude la app">
+  <p class="hint" id="pf-correo" style="margin:10px 2px 0"></p>
+  <p class="ferr" id="pf-err"></p>
+  <div class="acts"><button type="button" class="soft" onclick="perf.close()">Cancelar</button><button type="button" id="pf-guardar">Guardar</button></div>
 </div></dialog>
 
 <script>
@@ -378,6 +389,22 @@ function pickYear(y){const c=months().filter(m=>m.slice(0,4)===y);cur=c.includes
 function welcome(){if(S.items.length||S.incomes.length)return'';
   const n=($('quien').textContent||'').trim();
   return `<p style="font-family:var(--serif);font-size:25px;margin:4px 2px 28px;color:var(--ink)">¡Te damos la bienvenida${n?', <b>'+esc(n)+'</b>':''}!</p>`}
+function abrirPerfil(){$('pf-nombre').value=window.nombrePerfil||'';$('pf-correo').textContent='Correo de la cuenta: '+($('quiencorreo').textContent||'');$('pf-err').textContent='';$('perf').showModal()}
+document.getElementById('pf-guardar').onclick=()=>{const n=$('pf-nombre').value.trim();
+  if(!n){$('pf-err').textContent='Escribe tu nombre.';return}
+  window.guardarPerfilNube(n).then(()=>{$('quien').textContent=n;$('quiennom').textContent=n;perf.close();render()})
+    .catch(e=>{$('pf-err').textContent='No se pudo guardar ('+((e&&e.code)||e)+').'})};
+let ADMIN_DEST=null;
+function adminSubir(uid,hogar,nombre){ADMIN_DEST={hogar,nombre};$('impadmin').click()}
+function adminArchivo(inp){const f=inp.files[0];inp.value='';if(!f||!ADMIN_DEST)return;
+  f.text().then(t=>{let d;try{d=JSON.parse(t);if(!Array.isArray(d.items)||!d.pays)throw 0}catch(e){alert('Ese archivo no es un archivo de datos de Mis finanzas.');return}
+    if(!confirm('Esto reemplaza TODOS los datos de "'+ADMIN_DEST.nombre+'" por los del archivo. ¿Continuar?'))return;
+    window.adminSubirDatos(ADMIN_DEST.hogar,d).then(()=>alert('Listo: datos cargados a '+ADMIN_DEST.nombre+'.'))
+      .catch(e=>alert('No se pudo ('+((e&&e.code)||e)+'). Revisa las reglas de administradora.'))})}
+function adminEstado(uid,act,nombre){
+  if(!confirm(act?'¿Activar de nuevo a "'+nombre+'"?':'¿Desactivar a "'+nombre+'"? No podrá entrar hasta que la actives.'))return;
+  window.adminActivar(uid,act).then(()=>{ADMINLIST=null;render()})
+    .catch(e=>alert('No se pudo ('+((e&&e.code)||e)+'). Revisa las reglas de administradora.'))}
 let ADMINLIST=null;
 function viewAdmin(){
   if(!window.esAdmin)return'<p class="hint">Esta pestaña es solo para la administradora.</p>';
@@ -386,11 +413,18 @@ function viewAdmin(){
       .catch(e=>{ADMINLIST={error:(e&&e.code)||String(e)};if(tab==='admin')render()})}
   if(ADMINLIST==='cargando')return'<section><h2>Personas registradas</h2><p class="hint">Cargando…</p></section>';
   if(ADMINLIST.error)return `<section><h2>Personas registradas</h2><p class="hint" style="color:var(--bad)">No se pudo leer la lista (${esc(ADMINLIST.error)}). Falta publicar las reglas con el permiso de administradora.</p></section>`;
-  const rows=ADMINLIST.map(u=>`<tr><td>${esc(u.nombre||'—')}</td><td style="text-align:left">${esc(u.correo||'—')}</td><td style="text-align:left">${u.creado?new Date(u.creado).toLocaleDateString('es-CO',{day:'numeric',month:'long',year:'numeric'}):'—'}</td></tr>`).join('');
+  const miCorreo=($('quiencorreo').textContent||'').toLowerCase();
+  const rows=ADMINLIST.map(u=>{const off=u.activo===false;
+    return `<tr><td>${esc(u.nombre||'—')} ${off?'<span class="tag t-late">Desactivada</span>':'<span class="tag t-ok">Activa</span>'}</td>
+     <td style="text-align:left">${esc(u.correo||'—')}</td>
+     <td style="text-align:left">${u.creado?new Date(u.creado).toLocaleDateString('es-CO',{day:'numeric',month:'short',year:'numeric'}):'—'}</td>
+     <td><button class="ghost" onclick="adminSubir('${u.uid}','${esc(u.hogar||u.uid)}','${esc(u.nombre||u.correo||'')}')">Subir datos</button>
+      ${(u.correo||'').toLowerCase()===miCorreo?'':`<button class="ghost" style="color:${off?'var(--ok)':'var(--bad)'}" onclick="adminEstado('${u.uid}',${off},'${esc(u.nombre||u.correo||'')}')">${off?'Activar':'Desactivar'}</button>`}
+     </td></tr>`}).join('');
   return `<div class="cards"><div class="card c-vio"><span>Personas registradas</span><b>${ADMINLIST.length}</b></div></div>
    <div class="acts" style="margin:0 0 12px;justify-content:flex-start"><button class="soft" onclick="ADMINLIST=null;render()">Actualizar</button></div>
-   <section><h2>Personas</h2><table><tr><th>Nombre</th><th style="text-align:left">Correo</th><th style="text-align:left">Se registró</th></tr>${rows}</table></section>
-   <p class="hint">Solo tú ves esta pestaña. Aquí no aparecen las finanzas de nadie: lo de cada cuenta sigue siendo privado.</p>`}
+   <section><h2>Personas</h2><table><tr><th>Nombre</th><th style="text-align:left">Correo</th><th style="text-align:left">Se registró</th><th>Acciones</th></tr>${rows}</table></section>
+   <p class="hint">Solo tú ves esta pestaña. "Subir datos" reemplaza lo de esa cuenta por un archivo de Mis finanzas; "Desactivar" le impide entrar hasta que la actives de nuevo.</p>`}
 function go(t){tab=t;render();window.scrollTo(0,0)}
 function render(){['mes','anio','ing','admin'].forEach(t=>$('tab-'+t).className=t===tab?'on':'');$('view').innerHTML=welcome()+(tab==='mes'?viewMes():tab==='anio'?viewAnio():tab==='admin'?viewAdmin():viewIng())}
 
@@ -424,7 +458,7 @@ function report(kind){let title,summary,sections=[];
     sections.push({title:'Mes a mes',head:['Mes','Ingresos','Pagado','Sin pagar','Te queda'],rows});
     sections.push({title:'Deudas',head:['Deuda','Cuota','Pagado','Saldo'],rows:S.items.filter(i=>i.type==='deuda').map(i=>[i.name,i.cuota||0,paidTotal(i),saldo(i)])})}
   sections=sections.filter(x=>x.rows.length);
-  lastRep={title,summary,sections,date:new Date().toLocaleDateString('es-CO')};
+  lastRep={title,summary,sections,persona:($('quien').textContent||'').trim(),date:new Date().toLocaleDateString('es-CO',{day:'numeric',month:'long',year:'numeric'})};
   $('rep-body').innerHTML=`<h2 style="margin-top:0">${esc(title)}</h2><p class="hint">Generado el ${lastRep.date}</p>
    <div class="cards">${summary.map(([k,v])=>`<div class="card"><span>${k}</span><b>${fm(v)}</b></div>`).join('')}</div>`+
    sections.map(x=>`<h3>${x.title}</h3><table><tr>${x.head.map(h=>`<th>${h}</th>`).join('')}</tr>${x.rows.map(r=>`<tr class="${r[0]==='TOTAL'?'tot':''}">${r.map(v=>`<td>${typeof v==='number'?fm(v):esc(v)}</td>`).join('')}</tr>`).join('')}</table>`).join('');
@@ -436,7 +470,14 @@ function buildPdf(R){const W=595,H=842,M=40,pages=[];let c='',y=H-M;
   const T=(s,x,yy,z,b)=>{c+=`BT /F${b?2:1} ${z} Tf ${x.toFixed(1)} ${yy.toFixed(1)} Td (${lat(s)}) Tj ET\n`};
   const line=(yy,g)=>{c+=`${g} G 0.6 w ${M} ${yy.toFixed(1)} m ${W-M} ${yy.toFixed(1)} l S\n`};
   const need=h=>{if(y-h<M){pages.push(c);c='';y=H-M}};
-  T(R.title,M,y-16,18,1);y-=34;T('Generado el '+R.date,M,y,9);y-=24;
+  const VIO='0.459 0.153 0.651', wMarca=tw('melvu',26);
+  c+=VIO+' rg\n';T('melvu',M,y-24,26,1);c+='0 0 0 rg\n';
+  c+=VIO+' RG 1.2 w '+M+' '+(y-31)+' m '+(M+wMarca)+' '+(y-31)+' l S '+M+' '+(y-34.5)+' m '+(M+wMarca)+' '+(y-34.5)+' l S 0 G\n';
+  c+='0.35 g\n';T('Mis finanzas · ingresos, deudas y gastos mes a mes',M,y-48,9);c+='0 g\n';
+  if(R.persona)T(R.persona,W-M-tw(R.persona,11),y-22,11,1);
+  c+='0.35 g\n';T('Generado el '+R.date,W-M-tw('Generado el '+R.date,9),y-36,9);c+='0 g\n';
+  y-=74;
+  T(R.title,M,y-16,18,1);y-=40;
   R.summary.forEach(([k,v])=>{T(k+':',M,y,10.5);T(fm(v),M+170,y,10.5,1);y-=16});y-=10;
   R.sections.forEach(sec=>{need(70);T(sec.title,M,y,12,1);y-=20;
     const n=sec.head.length,w0=(W-2*M)*.36,wr=(W-2*M-w0)/(n-1),num=sec.head.map((h,i)=>sec.rows.some(r=>typeof r[i]==='number'));
@@ -444,6 +485,8 @@ function buildPdf(R){const W=595,H=842,M=40,pages=[];let c='',y=H-M;
     sec.head.forEach((h,i)=>cell(h,i,8.5,1));y-=6;line(y,.55);y-=13;
     sec.rows.forEach(r=>{need(18);const b=r[0]==='TOTAL';r.forEach((v,i)=>cell(v,i,9.5,b));y-=5;line(y,.88);y-=12});y-=12});
   pages.push(c);
+  const pie='melvu · Mis finanzas — hecho por Ana Karina Rivera';
+  for(let k=0;k<pages.length;k++)pages[k]+='0.45 g\nBT /F1 8 Tf '+(((W-tw(pie,8))/2).toFixed(1))+' 20 Td ('+lat(pie)+') Tj ET\n';
   const objs=['<< /Type /Catalog /Pages 2 0 R >>',`<< /Type /Pages /Kids [${pages.map((_,k)=>(6+2*k)+' 0 R').join(' ')}] /Count ${pages.length} >>`,
     '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'];
   pages.forEach((pc,k)=>{objs.push(`<< /Length ${pc.length} >>\nstream\n${pc}endstream`);
@@ -462,7 +505,9 @@ function pdf(){const t=buildPdf(lastRep),a=document.createElement('a');a.href=UR
 window.alCargarDatos=(d,u)=>{
   if(d&&Array.isArray(d.items)){S=d;S.incomes=S.incomes||[];S.paidIn=S.paidIn||{};S.pays=S.pays||{};S.items.forEach(x=>{if(!x.cat)x.cat='var'})}
   else S=JSON.parse(JSON.stringify(SEED));
-  const primera=$('gate').style.display!=='none';cur=NOW<START?START:NOW;$('quien').textContent=u.displayName||u.email||'';$('quiennom').textContent=u.displayName||'Tu cuenta';$('quiencorreo').textContent=u.email||'';$('gate').style.display='none';render();if(primera)window.scrollTo(0,0)};
+  const primera=$('gate').style.display!=='none';cur=NOW<START?START:NOW;
+  const nomUI=window.nombrePerfil||u.displayName||u.email||'';
+  $('quien').textContent=nomUI;$('quiennom').textContent=nomUI||'Tu cuenta';$('quiencorreo').textContent=u.email||'';$('gate').style.display='none';render();if(primera)window.scrollTo(0,0)};
 window.cerrarPerfil=()=>$('perfil').classList.remove('open');
 document.addEventListener('click',e=>{const w=$('quienw');if(w&&!w.contains(e.target))cerrarPerfil()});
 window.alSalir=()=>{ADMINLIST=null;window.esAdmin=false;$('tab-admin').style.display='none';if(tab==='admin')tab='mes';if(window.setModo)setModo('entrar');S=JSON.parse(JSON.stringify(SEED));$('gate').style.display='';$('gerr').textContent=''};
@@ -485,7 +530,7 @@ const firebaseConfig = {
 const ADMINS=['anakarinarivera2010@gmail.com'];
 const app=initializeApp(firebaseConfig), auth=getAuth(app), db=getFirestore(app);
 const g=id=>document.getElementById(id);
-let ref=null, listo=false, espera=null;
+let ref=null, urefG=null, listo=false, espera=null;
 const AVISOS={'auth/invalid-email':'Ese correo no está bien escrito.',
  'auth/missing-password':'Escribe tu contraseña.',
  'auth/weak-password':'La contraseña debe tener al menos 6 caracteres.',
@@ -544,6 +589,11 @@ onAuthStateChanged(auth,async u=>{
   g('tab-admin').style.display=window.esAdmin?'':'none';
   try{
     const uref=doc(db,'usuarios',u.uid), us=await getDoc(uref);
+    urefG=uref;
+    if(us.exists()&&us.data().activo===false){
+      g('gerr').textContent='Tu cuenta está desactivada. Habla con la administradora.';
+      signOut(auth);return}
+    window.nombrePerfil=(us.exists()&&us.data().nombre)||u.displayName||'';
     const hogar=us.exists()&&us.data().hogar?us.data().hogar:u.uid;
     if(!us.exists())await setDoc(uref,{hogar,correo:u.email||'',nombre:u.displayName||'',creado:new Date().toISOString()});
     ref=doc(db,'hogares',hogar);
@@ -556,7 +606,10 @@ onAuthStateChanged(auth,async u=>{
       lioDatos);
   }catch(e){lioDatos(e)}
 });
-window.cargarUsuarios=async()=>{const r=await getDocs(collection(db,'usuarios'));return r.docs.map(d=>d.data())};
+window.cargarUsuarios=async()=>{const r=await getDocs(collection(db,'usuarios'));return r.docs.map(d=>({...d.data(),uid:d.id}))};
+window.guardarPerfilNube=async n=>{await setDoc(urefG,{nombre:n},{merge:true});window.nombrePerfil=n};
+window.adminActivar=(uid,act)=>setDoc(doc(db,'usuarios',uid),{activo:act},{merge:true});
+window.adminSubirDatos=(hogar,datos)=>setDoc(doc(db,'hogares',hogar),{datos},{merge:true});
 window.guardarNube=d=>{if(!ref||!listo)return;clearTimeout(espera);
   espera=setTimeout(()=>setDoc(ref,{datos:d},{merge:true}).catch(()=>{}),600)};
 </script>
