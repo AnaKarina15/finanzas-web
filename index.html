@@ -101,6 +101,14 @@ footer b{font-family:var(--serif);font-weight:400;font-size:15px;color:var(--vio
 #quienw{display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:#e9ddf2;font-size:13px}
 .hbtn{background:rgba(255,255,255,.14);color:#fff;font-weight:500;font-size:13px;padding:7px 12px}
 .hbtn:hover{background:rgba(255,255,255,.24)}
+#quienw{position:relative}
+#perfil{display:none;position:absolute;right:0;top:calc(100% + 10px);background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 28px rgba(43,28,55,.25);padding:10px;min-width:240px;z-index:60;text-align:left}
+#perfil.open{display:flex;flex-direction:column;gap:4px}
+#perfil p{margin:4px 8px 10px;font-size:12.5px;color:var(--mute);border-bottom:1px solid var(--line);padding-bottom:10px}
+#perfil b{color:var(--ink);font-size:13.5px}
+#perfil button{background:transparent;color:var(--ink);text-align:left;font-weight:500;font-size:13.5px;padding:9px 10px;border-radius:9px;width:100%}
+#perfil button:hover{background:var(--vio2)}
+#perfil .rojo{color:var(--bad)}
 .hint{font-size:12.5px;color:var(--mute);margin:8px 2px}
 @media (max-width:1024px) and (min-width:641px){
  .cards{grid-template-columns:repeat(3,1fr)}
@@ -200,7 +208,15 @@ footer b{font-family:var(--serif);font-weight:400;font-size:15px;color:var(--vio
 </div>
 <header>
   <div><h1>Mis <em>finanzas</em></h1><small>Ingresos, deudas y gastos mes a mes</small></div>
-  <div id="quienw"><span id="quien"></span><button class="hbtn" title="Baja un archivo con todo lo que llevas; te servirá de respaldo o para pasarlo a otra app" onclick="backup()">⬇ Descargar mis datos</button><button class="hbtn" onclick="salirNube()">Salir</button></div>
+  <div id="quienw">
+    <button id="perfilbtn" class="hbtn" onclick="$('perfil').classList.toggle('open')"><span id="quien"></span> ▾</button>
+    <div id="perfil">
+      <p><b id="quiennom"></b><br><span id="quiencorreo"></span></p>
+      <button onclick="cerrarPerfil();backup()" title="Baja un archivo con todo lo que llevas; sirve de respaldo o para pasarlo a otra app">⬇ Descargar mis datos</button>
+      <button onclick="cerrarPerfil();$('imp').click()" title="Carga un archivo de datos en esta cuenta">⬆ Subir mis datos</button>
+      <button class="rojo" onclick="cerrarPerfil();salirNube()">Salir</button>
+    </div>
+  </div>
   <input id="imp" type="file" accept=".json,application/json" hidden onchange="restore(this)">
 </header>
 <main>
@@ -398,7 +414,9 @@ function pdf(){const t=buildPdf(lastRep),a=document.createElement('a');a.href=UR
 window.alCargarDatos=(d,u)=>{
   if(d&&Array.isArray(d.items)){S=d;S.incomes=S.incomes||[];S.paidIn=S.paidIn||{};S.pays=S.pays||{};S.items.forEach(x=>{if(!x.cat)x.cat='var'})}
   else S=JSON.parse(JSON.stringify(SEED));
-  cur=NOW<START?START:NOW;$('quien').textContent=u.displayName||u.email||'';$('gate').style.display='none';render()};
+  cur=NOW<START?START:NOW;$('quien').textContent=u.displayName||u.email||'';$('quiennom').textContent=u.displayName||'Tu cuenta';$('quiencorreo').textContent=u.email||'';$('gate').style.display='none';render()};
+window.cerrarPerfil=()=>$('perfil').classList.remove('open');
+document.addEventListener('click',e=>{const w=$('quienw');if(w&&!w.contains(e.target))cerrarPerfil()});
 window.alSalir=()=>{S=JSON.parse(JSON.stringify(SEED));$('gate').style.display='';$('gerr').textContent=''};
 render();
 </script>
