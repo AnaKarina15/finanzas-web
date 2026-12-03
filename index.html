@@ -14,21 +14,21 @@ body{margin:0;font-family:"Segoe UI",system-ui,Arial,sans-serif;color:var(--ink)
 header{background:#3d2748;border-bottom:4px solid #c9a15a;color:#fff;padding:18px 22px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
 header h1{margin:0;font-size:30px;font-family:var(--serif);font-weight:400;letter-spacing:.01em}header h1 em{color:#e3c58a;font-style:italic}
 header small{opacity:.9}
-main{max-width:1100px;margin:0 auto;padding:16px}
+main{max-width:1100px;margin:0 auto;padding:26px 16px 16px}
 button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:8px 14px;background:var(--vio);color:#fff;font-weight:600}
 button.soft{background:var(--vio2);color:var(--vio)}
 button.gold{background:#6d3f86;color:#fff;box-shadow:0 2px 6px rgba(109,63,134,.35)}button.gold:hover{background:#7d4b98}
 button.ghost{background:transparent;color:var(--mute);padding:4px 8px;font-weight:500}
 button.ghost:hover{background:var(--vio2)}
 header button{background:rgba(255,255,255,.14);font-weight:500}
-.tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.tabs{display:flex;gap:8px;margin-bottom:22px;flex-wrap:wrap}
 .tabs{border-bottom:1px solid var(--line)}.tabs button{background:transparent;color:var(--mute);border:0;border-bottom:3px solid transparent;border-radius:0;padding:8px 4px;margin-right:14px}
 .tabs button.on{color:var(--vio);border-bottom-color:#c9a15a}
 .months{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:12px}
 .months button{border-radius:999px;white-space:nowrap;background:#fff;color:var(--ink);border:1px solid var(--line);font-weight:500;text-transform:capitalize}
 .months button.on{background:var(--vio);color:#fff;border-color:var(--vio);font-weight:700}
 .months button.now:not(.on){border-color:var(--vio);color:var(--vio)}
-.pick{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}.pick label{margin:0;color:var(--mute)}.pick select{width:auto;min-width:110px;text-transform:capitalize;font-weight:600;color:var(--vio)}
+.pick{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:20px}.pick label{margin:0;color:var(--mute)}.pick select{width:auto;min-width:110px;text-transform:capitalize;font-weight:600;color:var(--vio)}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
 .card{background:var(--card);border-radius:14px;padding:12px 14px;border:1px solid var(--line);display:flex;flex-direction:column}
 .card span{display:block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
@@ -375,7 +375,7 @@ function viewIng(){return `<div class="cards"><div class="card c-cy"><span>Ingre
 function pickYear(y){const c=months().filter(m=>m.slice(0,4)===y);cur=c.includes(NOW)?NOW:y<NOW.slice(0,4)?c.at(-1):c[0];render()}
 function welcome(){if(S.items.length||S.incomes.length)return'';
   const n=($('quien').textContent||'').trim();
-  return `<p style="font-family:var(--serif);font-size:25px;margin:6px 2px 18px;color:var(--ink)">¡Te damos la bienvenida${n?', <b>'+esc(n)+'</b>':''}!</p>`}
+  return `<p style="font-family:var(--serif);font-size:25px;margin:4px 2px 28px;color:var(--ink)">¡Te damos la bienvenida${n?', <b>'+esc(n)+'</b>':''}!</p>`}
 function go(t){tab=t;render();window.scrollTo(0,0)}
 function render(){['mes','anio','ing'].forEach(t=>$('tab-'+t).className=t===tab?'on':'');$('view').innerHTML=welcome()+(tab==='mes'?viewMes():tab==='anio'?viewAnio():viewIng())}
 
