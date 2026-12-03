@@ -306,7 +306,7 @@ function viewMes(){const st=stats(cur),lt=lateTotal();
   </div>
   <div class="acts" style="margin:0 0 12px;justify-content:flex-start"><button onclick="openItem()">+ Agregar gasto, deuda o préstamo</button></div>
   ${lateHtml()}${CATS.map(([k,t])=>{const l=S.items.filter(i=>i.cat===k&&shown(i,cur));return `<section><h2>${t} <span class="sub">${l.length?l.length+' · '+fm(sub(l)):''}</span></h2>${l.map(rowHtml).join('')||`<p class="hint">No hay nada en ${t.toLowerCase()} este mes. Usa "+ Agregar" para crear uno.</p>`}</section>`}).join('')}
-  <p class="hint">Toca el cuadro ✔ para marcar que ya pagaste; vuelve a tocarlo para desmarcar. Todo se guarda solo en este navegador.</p>`}
+  <p class="hint">Toca el cuadro ✔ para marcar que ya pagaste; vuelve a tocarlo para desmarcar. Todo queda guardado en tu cuenta.</p>`}
 
 function viewAnio(){let T={ing:0,pag:0,pend:0};
   const rows=months().map(m=>{const s=stats(m);T.ing+=s.ing;T.pag+=s.pag;if(m<=NOW)T.pend+=s.pend;
