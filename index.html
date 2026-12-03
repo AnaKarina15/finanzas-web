@@ -361,12 +361,12 @@ function viewMes(){const st=stats(cur),lt=lateTotal();
 
 function viewAnio(){let T={ing:0,pag:0,pend:0};
   const rows=months().map(m=>{const s=stats(m);T.ing+=s.ing;T.pag+=s.pag;if(m<=NOW)T.pend+=s.pend;
-    return `<tr class="click" onclick="cur='${m}';go('mes')"><td class="cap">${mname(m)}${m===NOW?' <span class="tag t-pend">hoy</span>':''}</td><td>${fm(s.ing)}</td><td>${fm(s.pag)}</td><td>${fm(s.pend)}</td><td>${fm(s.ing-s.plan)}</td></tr>`}).join('');
+    return `<tr class="click" title="Ver el informe de este mes" onclick="cur='${m}';report('mes')"><td class="cap">${mname(m)}${m===NOW?' <span class="tag t-pend">hoy</span>':''}</td><td>${fm(s.ing)}</td><td>${fm(s.pag)}</td><td>${fm(s.pend)}</td><td>${fm(s.ing-s.plan)}</td></tr>`}).join('');
   return `<div class="cards"><div class="card c-cy"><span>Ingresos del periodo</span><b>${fm(T.ing)}</b></div><div class="card c-ok"><span>Total pagado</span><b>${fm(T.pag)}</b></div><div class="card c-vio"><span>Debes en total</span><b>${fm(debtTotal())}</b></div><div class="card ${lateTotal()?'c-bad':''}"><span>Atrasado</span><b>${fm(lateTotal())}</b></div></div>
   <div class="acts" style="margin:0 0 12px;justify-content:flex-start"><button class="soft" onclick="report('anio')">Informe del año</button>
    <select id="rm" style="width:auto;text-transform:capitalize">${months().map(m=>`<option value="${m}" ${m===cur?'selected':''}>${mname(m)}</option>`).join('')}</select>
    <button class="soft" onclick="cur=$('rm').value;report('mes')">Informe de ese mes</button></div>
-  <section><h2>Mes a mes</h2><table><tr><th>Mes</th><th>Ingresos</th><th>Pagado</th><th>Sin pagar</th><th>Te queda</th></tr>${rows}</table><p class="hint">Haz clic en un mes para abrirlo y ver qué pagaste.</p></section>`}
+  <section><h2>Mes a mes</h2><table><tr><th>Mes</th><th>Ingresos</th><th>Pagado</th><th>Sin pagar</th><th>Te queda</th></tr>${rows}</table><p class="hint">Haz clic en un mes para ver su informe, con la opción de descargarlo en PDF.</p></section>`}
 
 function viewIng(){return `<div class="cards"><div class="card c-cy"><span>Ingresos de ${mname(cur)}</span><b>${fm(income(cur))}</b></div></div>
   <div class="acts" style="margin:0 0 12px;justify-content:flex-start"><button onclick="openInc()">+ Agregar ingreso</button></div>
