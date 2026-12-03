@@ -84,7 +84,8 @@ footer b{font-family:var(--serif);font-weight:400;font-size:15px;color:var(--vio
 #gform input:focus{outline:2px solid #cdb6e8;border-color:var(--vio)}
 .gpassw{position:relative}
 .gpassw input{padding-right:64px}
-#gver{position:absolute;right:5px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--vio);font-weight:600;font-size:12.5px;padding:6px 9px;text-decoration:underline}
+#gver{position:absolute;right:5px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--mute);padding:6px 9px;line-height:0}
+#gver:hover{color:var(--vio)}
 .gentrar{width:100%;margin-top:18px;font-size:15.5px;padding:12px}
 .glinks{display:flex;justify-content:space-between;gap:8px;margin-top:12px;flex-wrap:wrap}
 .glinks .ghost{font-size:12.5px;padding:4px 2px}
@@ -154,7 +155,7 @@ footer b{font-family:var(--serif);font-weight:400;font-size:15px;color:var(--vio
       <label class="glab" for="gpass">Contraseña</label>
       <div class="gpassw">
         <input id="gpass" type="password" placeholder="Mínimo 6 caracteres" required minlength="6" autocomplete="current-password">
-        <button type="button" id="gver">Ver</button>
+        <button type="button" id="gver" aria-label="Mostrar la contraseña" title="Mostrar la contraseña"></button>
       </div>
       <button type="submit" class="gentrar">Entrar</button>
     </form>
@@ -477,7 +478,11 @@ g('gnew').onclick=()=>{aviso('');
 g('golvide').onclick=()=>{aviso('');
   if(!g('gmail').checkValidity())return aviso('Escribe tu correo arriba y vuelve a tocar aquí.');
   sendPasswordResetEmail(auth,correo()).then(()=>aviso('Te enviamos un correo para cambiar la contraseña. Revisa tu bandeja y el correo no deseado.',true)).catch(falla)};
-g('gver').onclick=()=>{const c=g('gpass'),v=c.type==='password';c.type=v?'text':'password';g('gver').textContent=v?'Ocultar':'Ver';c.focus()};
+const OJO='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>';
+const OJONO='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/><line x1="3" y1="21" x2="21" y2="3"/></svg>';
+g('gver').innerHTML=OJO;
+g('gver').onclick=()=>{const c=g('gpass'),v=c.type==='password';c.type=v?'text':'password';g('gver').innerHTML=v?OJONO:OJO;
+  g('gver').title=g('gver').ariaLabel=v?'Ocultar la contraseña':'Mostrar la contraseña';c.focus()};
 window.salirNube=()=>signOut(auth);
 onAuthStateChanged(auth,async u=>{
   if(!u){ref=null;listo=false;window.alSalir();return}
@@ -486,11 +491,14 @@ onAuthStateChanged(auth,async u=>{
     const hogar=us.exists()&&us.data().hogar?us.data().hogar:u.uid;
     if(!us.exists())await setDoc(uref,{hogar,correo:u.email||'',nombre:u.displayName||''});
     ref=doc(db,'hogares',hogar);
+    const lioDatos=e=>{g('gerr').textContent=String(e.code).includes('permission')
+      ?'Entraste bien, pero la base de datos está bloqueando la lectura. En Firebase ve a Firestore Database → Reglas, pega las reglas que te pasaron y toca Publicar.'
+      :'No se pudieron leer tus datos ('+e.code+').'};
     onSnapshot(ref,snap=>{
       if(snap.metadata.hasPendingWrites)return;   // es un cambio mio, ya esta en pantalla
       listo=true;window.alCargarDatos(snap.exists()?snap.data().datos:null,u)},
-      e=>{g('gerr').textContent='No se pudieron leer tus datos ('+e.code+').'});
-  }catch(e){g('gerr').textContent='No se pudieron leer tus datos ('+e.code+').'}
+      lioDatos);
+  }catch(e){lioDatos(e)}
 });
 window.guardarNube=d=>{if(!ref||!listo)return;clearTimeout(espera);
   espera=setTimeout(()=>setDoc(ref,{datos:d},{merge:true}).catch(()=>{}),600)};
