@@ -98,7 +98,9 @@ footer b{font-family:var(--serif);font-weight:400;font-size:15px;color:var(--vio
 .gbtn-g:hover{background:#f7f8f8}
 .gerr{color:var(--bad);min-height:18px;margin:12px 0 0!important;font-size:13px;line-height:1.5}
 .gerr.ok{color:var(--ok)}
-#quienw{display:flex;gap:10px;align-items:center;color:#e9ddf2;font-size:13px}
+#quienw{display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:#e9ddf2;font-size:13px}
+.hbtn{background:rgba(255,255,255,.14);color:#fff;font-weight:500;font-size:13px;padding:7px 12px}
+.hbtn:hover{background:rgba(255,255,255,.24)}
 .hint{font-size:12.5px;color:var(--mute);margin:8px 2px}
 @media (max-width:640px){
  body{font-size:14px}
@@ -194,7 +196,8 @@ footer b{font-family:var(--serif);font-weight:400;font-size:15px;color:var(--vio
 </div>
 <header>
   <div><h1>Mis <em>finanzas</em></h1><small>Ingresos, deudas y gastos mes a mes</small></div>
-  <div id="quienw"><span id="quien"></span> <button onclick="salirNube()">Salir</button></div>
+  <div id="quienw"><span id="quien"></span><button class="hbtn" title="Baja un archivo con todo lo que llevas; te servirá de respaldo o para pasarlo a otra app" onclick="backup()">⬇ Descargar mis datos</button><button class="hbtn" onclick="salirNube()">Salir</button></div>
+  <input id="imp" type="file" accept=".json,application/json" hidden onchange="restore(this)">
 </header>
 <main>
   <div class="tabs">
@@ -203,15 +206,6 @@ footer b{font-family:var(--serif);font-weight:400;font-size:15px;color:var(--vio
     <button id="tab-anio" onclick="go('anio')">Resumen del año</button>
   </div>
   <div id="view"></div>
-  <section id="datos">
-    <h2>Mis datos</h2>
-    <p class="hint">Todo se guarda en tu cuenta: entras desde el celular o desde otro computador y ves lo mismo. Nadie más lo ve. Descarga tu archivo de vez en cuando para tener un respaldo aparte, o tráelo si vienes de la versión anterior.</p>
-    <div class="acts" style="justify-content:flex-start">
-      <button onclick="backup()">⬇ Descargar mis datos</button>
-      <button class="soft" onclick="$('imp').click()">⬆ Traer mis datos</button>
-      <input id="imp" type="file" accept=".json,application/json" hidden onchange="restore(this)">
-    </div>
-  </section>
 </main>
 <footer>Hecho por <b>Ana Karina Rivera</b></footer>
 
@@ -326,8 +320,9 @@ function viewIng(){return `<div class="cards"><div class="card c-cy"><span>Ingre
 function pickYear(y){const c=months().filter(m=>m.slice(0,4)===y);cur=c.includes(NOW)?NOW:y<NOW.slice(0,4)?c.at(-1):c[0];render()}
 function welcome(){if(S.items.length||S.incomes.length)return'';
   return `<section style="border-color:var(--vio)"><h2>Bienvenida</h2>
-   <p class="hint" style="font-size:14px;line-height:1.6"><b>1.</b> Si ya tienes tu archivo de datos, tócalo en <b>⬆ Traer mis datos</b>, al final de la página.<br>
-   <b>2.</b> Si empiezas de cero, escribe tus ingresos en la pestaña <b>Ingresos</b> y luego tus gastos y deudas aquí en <b>Mes</b>.</p></section>`}
+   <p class="hint" style="font-size:14px;line-height:1.6">Tu cuenta está vacía. Si tienes tu archivo de datos (<b>mis-datos.json</b>), tráelo y queda todo cargado:</p>
+   <div class="acts" style="justify-content:flex-start"><button onclick="$('imp').click()">⬆ Traer mis datos</button></div>
+   <p class="hint" style="font-size:14px;line-height:1.6">O empieza de cero: escribe tus ingresos en la pestaña <b>Ingresos</b> y tus gastos y deudas aquí en <b>Mes</b>.</p></section>`}
 function go(t){tab=t;render()}
 function render(){['mes','anio','ing'].forEach(t=>$('tab-'+t).className=t===tab?'on':'');$('view').innerHTML=welcome()+(tab==='mes'?viewMes():tab==='anio'?viewAnio():viewIng())}
 
