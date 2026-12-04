@@ -619,7 +619,7 @@ const firebaseConfig = {
 const ADMINS=['admin@melvu.com','anakarinarivera2010@gmail.com'];
 const app=initializeApp(firebaseConfig), auth=getAuth(app), db=getFirestore(app);
 const g=id=>document.getElementById(id);
-let ref=null, urefG=null, listo=false, espera=null;
+let ref=null, urefG=null, listo=false, espera=null, dejar=null;
 const AVISOS={'auth/invalid-email':'Ese correo no está bien escrito.',
  'auth/missing-password':'Escribe tu contraseña.',
  'auth/weak-password':'La contraseña debe tener al menos 6 caracteres.',
@@ -684,7 +684,7 @@ g('gver').onclick=()=>{const c=g('gpass'),v=c.type==='password';c.type=v?'text':
   g('gver').title=g('gver').ariaLabel=v?'Ocultar la contraseña':'Mostrar la contraseña';c.focus()};
 window.salirNube=()=>signOut(auth);
 onAuthStateChanged(auth,async u=>{
-  if(!u){ref=null;listo=false;window.alSalir();return}
+  if(!u){if(dejar){dejar();dejar=null}ref=null;listo=false;window.alSalir();return}
   window.esAdmin=ADMINS.includes((u.email||'').toLowerCase());
   window.esAdminSolo=((u.email||'').toLowerCase()==='admin@melvu.com');
   window.ADMIN_BASE=ADMINS;
@@ -706,9 +706,11 @@ onAuthStateChanged(auth,async u=>{
     const dr=window.regDatos||{};
     if(!us.exists())await setDoc(uref,{hogar,correo:u.email||'',nombre:dr.nombre||u.displayName||'',apellido:dr.apellido||'',apodo:dr.apodo||'',nacimiento:dr.nacimiento||'',genero:dr.genero||'',creado:new Date().toISOString()});
     ref=doc(db,'hogares',hogar);
-    const lioDatos=e=>{console.error('melvu: no se pudieron leer los datos',e);
+    const lioDatos=e=>{if(!auth.currentUser)return;  // al cerrar sesión la escucha se corta: no es un error
+      console.error('melvu: no se pudieron leer los datos',e);
       g('gerr').textContent='No pudimos abrir tus datos en este momento. Espera un minuto y vuelve a entrar; si sigue pasando, avísale a la administradora.'};
-    onSnapshot(ref,snap=>{
+    if(dejar)dejar();
+    dejar=onSnapshot(ref,snap=>{
       if(snap.metadata.hasPendingWrites)return;   // es un cambio mio, ya esta en pantalla
       listo=true;window.alCargarDatos(snap.exists()?snap.data().datos:null,u)},
       lioDatos);
