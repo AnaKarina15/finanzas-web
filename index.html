@@ -257,6 +257,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
     <div id="perfil">
       <p><b id="quiennom"></b><br><span id="quiencorreo"></span></p>
       <button onclick="cerrarPerfil();abrirPerfil()">Mi perfil</button>
+      <button id="btn-comp" onclick="cerrarPerfil();abrirCompartir()">Compartir cuentas</button>
       <button onclick="cerrarPerfil();backup()" title="Baja un archivo con todo lo que llevas; sirve de respaldo o para pasarlo a otra app" id="btn-desc">⬇ Descargar mis datos</button>
       <button onclick="cerrarPerfil();$('imp').click()" title="Carga un archivo de datos en esta cuenta" id="btn-sub">⬆ Subir mis datos</button>
       <button class="rojo" onclick="cerrarPerfil();$('sal').showModal()">Salir</button>
@@ -320,6 +321,13 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
   <h2 id="adm-t" style="margin:0 0 10px"></h2>
   <div id="adm-b"></div>
   <div class="acts"><button type="button" class="soft" onclick="adm.close()">Cerrar</button></div>
+</div></dialog>
+
+<dialog id="comp"><div>
+  <h2 style="margin:0 0 6px">Cuentas compartidas</h2>
+  <div id="comp-b"></div>
+  <p class="ferr" id="comp-err"></p>
+  <div class="acts"><button type="button" class="soft" onclick="comp.close()">Cerrar</button><button type="button" id="comp-accion"></button></div>
 </div></dialog>
 
 <script>
@@ -420,6 +428,28 @@ function welcome(){if(window.esAdminSolo||S.items.length||S.incomes.length)retur
   const n=($('quien').textContent||'').trim(),ge=window.generoPerfil;
   const sal=ge==='f'?'¡Bienvenida':ge==='m'?'¡Bienvenido':'¡Te damos la bienvenida';
   return `<p style="font-family:var(--serif);font-size:25px;margin:4px 2px 28px;color:var(--ink)">${sal}${n?', <b>'+esc(n)+'</b>':''}!</p>`}
+function invitacionHtml(){const i=window.invitacion;if(!i||window.esAdminSolo)return'';
+  return `<section style="border-color:var(--vio)"><h2>Invitación</h2>
+   <p class="hint" style="font-size:14px;line-height:1.6"><b>${esc(i.nombre||i.de||'Alguien')}</b> te invitó a compartir sus cuentas: verían y marcarían los mismos ingresos, gastos y deudas, cada quien con su propia clave. Tus datos actuales quedan guardados aparte y vuelven si algún día dejas de compartir.</p>
+   <div class="acts" style="justify-content:flex-start"><button onclick="aceptarInvUI()">Aceptar</button><button class="soft" onclick="rechazarInvUI()">No, gracias</button></div></section>`}
+function aceptarInvUI(){const i=window.invitacion;if(!i)return;
+  if(confirm('¿Compartir cuentas con '+(i.nombre||i.de||'esta persona')+'? Verás sus números y dejarás de ver los tuyos mientras compartan.'))
+    window.aceptarInv().catch(e=>alert('No se pudo ('+((e&&e.code)||e)+'). Puede faltar actualizar las reglas.'))}
+function rechazarInvUI(){window.rechazarInv().catch(()=>{})}
+function abrirCompartir(){const e=$('comp-err');e.className='ferr';e.textContent='';const a=$('comp-accion');
+  if(window.__comparto){
+    $('comp-b').innerHTML='<p class="hint" style="font-size:14px;line-height:1.6">Ahora mismo compartes cuentas con otra persona: ambos ven y marcan lo mismo, al instante.</p><p class="hint">Si dejas de compartir, vuelves a tus datos propios, que quedaron guardados tal cual.</p>';
+    a.textContent='Dejar de compartir';
+    a.onclick=()=>{if(confirm('¿Dejar de compartir? Vuelves a tus propios datos.'))window.dejarHogar().catch(x=>{e.textContent='No se pudo ('+((x&&x.code)||x)+').'})}}
+  else{
+    $('comp-b').innerHTML='<p class="hint" style="font-size:14px;line-height:1.6">Invita a alguien de confianza (tu esposo, tu mamá…) a llevar estas cuentas contigo: los dos verán y marcarán lo mismo, cada quien entrando con su propia clave.</p><label class="glab" for="comp-correo">Correo de la persona</label><input id="comp-correo" type="email" placeholder="correo@ejemplo.com">';
+    a.textContent='Enviar invitación';
+    a.onclick=()=>{const c=($('comp-correo').value||'').trim().toLowerCase();
+      if(!c||!/.+@.+\..+/.test(c)){e.className='ferr';e.textContent='Escribe un correo válido.';return}
+      if(c===window.__miCorreo){e.className='ferr';e.textContent='Ese es tu propio correo.';return}
+      window.invitarHogar(c).then(()=>{e.className='ferr ok2';e.textContent='¡Invitación enviada! Le aparecerá a '+c+' al entrar — y si aún no tiene cuenta, la verá apenas se registre con ese correo.'})
+        .catch(x=>{e.className='ferr';e.textContent='No se pudo ('+((x&&x.code)||x)+'). Puede faltar actualizar las reglas.'})}}
+  $('comp').showModal()}
 function abrirPerfil(){$('pf-nombre').value=window.nombrePerfil||'';$('pf-correo').textContent='Correo de la cuenta: '+($('quiencorreo').textContent||'');$('pf-err').textContent='';$('perf').showModal()}
 document.getElementById('pf-guardar').onclick=()=>{const n=$('pf-nombre').value.trim();
   if(!n){$('pf-err').textContent='Escribe tu nombre.';return}
@@ -510,7 +540,7 @@ function viewAdmin(){
    <section><h2>Personas <span class="sub">${lis.length}</span></h2><table><tr><th style="text-align:left">Persona</th><th style="text-align:left">Correo</th><th style="text-align:left">Última actividad</th><th>Acciones</th></tr>${rows}</table></section>
    <p class="hint">Solo administración ve esta pestaña. "Ver resumen" muestra los totales de la cuenta; "Descargar" baja sus datos como respaldo; "Subir datos" los reemplaza por un archivo; "Desactivar" le impide entrar hasta que la actives.</p>`}
 function go(t){tab=window.esAdminSolo?'admin':t;render();window.scrollTo(0,0)}
-function render(){['mes','anio','ing','admin'].forEach(t=>$('tab-'+t).className=t===tab?'on':'');$('view').innerHTML=welcome()+(tab==='mes'?viewMes():tab==='anio'?viewAnio():tab==='admin'?viewAdmin():viewIng())}
+function render(){['mes','anio','ing','admin'].forEach(t=>$('tab-'+t).className=t===tab?'on':'');$('view').innerHTML=invitacionHtml()+welcome()+(tab==='mes'?viewMes():tab==='anio'?viewAnio():tab==='admin'?viewAdmin():viewIng())}
 
 // ---------- agregar / editar ----------
 function syncForm(){const inc=editKind==='inc';$('f-catw').style.display=$('f-totw').style.display=inc?'none':'';
@@ -594,12 +624,12 @@ window.alCargarDatos=(d,u)=>{
   $('quien').textContent=nomUI;$('quiennom').textContent=nomUI||'Tu cuenta';$('quiencorreo').textContent=u.email||'';
   const solo=!!window.esAdminSolo;
   document.querySelector('.tabs').style.display=solo?'none':'';
-  $('btn-desc').style.display=$('btn-sub').style.display=solo?'none':'';
+  $('btn-desc').style.display=$('btn-sub').style.display=$('btn-comp').style.display=solo?'none':'';
   document.querySelector('header small').innerHTML=solo?'Panel de administración':SUBTITULO;
   if(solo)tab='admin';else if(tab==='admin'&&!window.esAdmin)tab='mes';$('gate').style.display='none';render();if(primera)window.scrollTo(0,0)};
 window.cerrarPerfil=()=>$('perfil').classList.remove('open');
 document.addEventListener('click',e=>{const w=$('quienw');if(w&&!w.contains(e.target))cerrarPerfil()});
-window.alSalir=()=>{ADMINLIST=null;ADMINQ='';window.esAdmin=false;window.esAdminSolo=false;document.querySelector('.tabs').style.display='';document.querySelector('header small').innerHTML=SUBTITULO;$('btn-desc').style.display=$('btn-sub').style.display='';$('tab-admin').style.display='none';if(tab==='admin')tab='mes';if(window.setModo)setModo('entrar');S=JSON.parse(JSON.stringify(SEED));$('gate').style.display='';$('gerr').textContent=''};
+window.alSalir=()=>{ADMINLIST=null;ADMINQ='';window.esAdmin=false;window.esAdminSolo=false;document.querySelector('.tabs').style.display='';document.querySelector('header small').innerHTML=SUBTITULO;$('btn-desc').style.display=$('btn-sub').style.display=$('btn-comp').style.display='';$('tab-admin').style.display='none';if(tab==='admin')tab='mes';if(window.setModo)setModo('entrar');S=JSON.parse(JSON.stringify(SEED));$('gate').style.display='';$('gerr').textContent=''};
 render();
 </script>
 <script type="module">
@@ -703,6 +733,9 @@ onAuthStateChanged(auth,async u=>{
     g('tab-admin').style.display=window.esAdmin?'':'none';
     if(!window.__log){window.__log=1;addDoc(collection(db,'registro'),{t:new Date().toISOString(),uid:u.uid,correo:(u.email||'').toLowerCase(),nombre:window.nombrePerfil||''}).catch(()=>{})}
     const hogar=us.exists()&&us.data().hogar?us.data().hogar:u.uid;
+    window.__miCorreo=(u.email||'').toLowerCase();window.__miHogar=hogar;window.__comparto=hogar!==u.uid;
+    try{const inv=await getDoc(doc(db,'invitaciones',window.__miCorreo));
+      window.invitacion=(inv.exists()&&inv.data().hogar!==hogar)?inv.data():null}catch(e){window.invitacion=null}
     const dr=window.regDatos||{};
     if(!us.exists())await setDoc(uref,{hogar,correo:u.email||'',nombre:dr.nombre||u.displayName||'',apellido:dr.apellido||'',apodo:dr.apodo||'',nacimiento:dr.nacimiento||'',genero:dr.genero||'',creado:new Date().toISOString()});
     ref=doc(db,'hogares',hogar);
@@ -725,6 +758,10 @@ window.cargarAdmins=async()=>{const r=await getDocs(collection(db,'admins'));ret
 window.cargarRegistro=async()=>{const r=await getDocs(collection(db,'registro'));return r.docs.map(d=>d.data())};
 window.adminHacer=(correo,si)=>si?setDoc(doc(db,'admins',correo),{desde:new Date().toISOString()}):deleteDoc(doc(db,'admins',correo));
 window.adminReset=correo=>sendPasswordResetEmail(auth,correo);
+window.invitarHogar=correo=>setDoc(doc(db,'invitaciones',correo),{de:window.__miCorreo,nombre:window.nombrePerfil||'',hogar:window.__miHogar,t:new Date().toISOString()});
+window.aceptarInv=async()=>{await setDoc(urefG,{hogar:window.invitacion.hogar},{merge:true});try{await deleteDoc(doc(db,'invitaciones',window.__miCorreo))}catch(e){}location.reload()};
+window.rechazarInv=async()=>{try{await deleteDoc(doc(db,'invitaciones',window.__miCorreo))}catch(e){}window.invitacion=null;render()};
+window.dejarHogar=async()=>{await setDoc(urefG,{hogar:auth.currentUser.uid},{merge:true});location.reload()};
 window.guardarNube=d=>{if(!ref||!listo)return;clearTimeout(espera);
   espera=setTimeout(()=>setDoc(ref,{datos:d,act:new Date().toISOString()},{merge:true}).catch(()=>{}),600)};
 </script>
