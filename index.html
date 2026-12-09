@@ -607,8 +607,8 @@ function viewInicio(){
   <div class="dash">
    <div class="dtiles">
    <div class="dcard dtile dhero"><span>Te queda este mes</span><b class="${queda<0?'neg':''}">${fm(queda)}</b><small>${st.ing?'de '+fm(st.ing)+' de ingresos, después de todos los pagos del mes':'Agrega tus ingresos para calcularlo'}</small></div>
-   <div class="dcard dtile dt1"><span>Ingresos del mes</span><b>${fm(st.ing)}</b></div>
-   <div class="dcard dtile dt1"><span>Pagos del mes</span><b>${fm(st.plan)}</b><small>${fm(st.pend)} por pagar</small></div>
+   <div class="dcard dtile dt1"><span>Ingresos del mes</span><b style="color:var(--s1)">${fm(st.ing)}</b></div>
+   <div class="dcard dtile dt1"><span>Pagos del mes</span><b style="color:var(--s2)">${fm(st.plan)}</b><small>${fm(st.pend)} por pagar</small></div>
    <div class="dcard dtile dt1"><span>Debes en total</span><b>${fm(debtTotal())}</b></div>
    </div>
 
