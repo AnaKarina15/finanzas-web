@@ -437,19 +437,43 @@ function aceptarInvUI(){const i=window.invitacion;if(!i)return;
     window.aceptarInv().catch(e=>alert('No se pudo ('+((e&&e.code)||e)+'). Puede faltar actualizar las reglas.'))}
 function rechazarInvUI(){window.rechazarInv().catch(()=>{})}
 function abrirCompartir(){const e=$('comp-err');e.className='ferr';e.textContent='';const a=$('comp-accion');
+  const hd=window.__hogarDoc||{};
   if(window.__comparto){
-    $('comp-b').innerHTML='<p class="hint" style="font-size:14px;line-height:1.6">Ahora mismo compartes cuentas con otra persona: ambos ven y marcan lo mismo, al instante.</p><p class="hint">Si dejas de compartir, vuelves a tus datos propios, que quedaron guardados tal cual.</p>';
+    const du=hd.dueno||{};
+    $('comp-b').innerHTML=`<p class="hint" style="font-size:14px;line-height:1.6">Compartes las cuentas de <b>${esc(du.nombre||du.correo||'otra persona')}</b>: los dos ven y marcan lo mismo, al instante.</p>
+      <p class="hint">Si dejas de compartir, vuelves a tus datos propios, que quedaron guardados tal cual. Para volver a entrar a estas cuentas necesitarías una invitación nueva.</p>`;
     a.textContent='Dejar de compartir';
     a.onclick=()=>{if(confirm('¿Dejar de compartir? Vuelves a tus propios datos.'))window.dejarHogar().catch(x=>{e.textContent='No se pudo ('+((x&&x.code)||x)+').'})}}
   else{
-    $('comp-b').innerHTML='<p class="hint" style="font-size:14px;line-height:1.6">Invita a alguien de confianza (tu esposo, tu mamá…) a llevar estas cuentas contigo: los dos verán y marcarán lo mismo, cada quien entrando con su propia clave.</p><label class="glab" for="comp-correo">Correo de la persona</label><input id="comp-correo" type="email" placeholder="correo@ejemplo.com">';
+    const info=hd.info||{},ids=hd.miembros||[];
+    const lista=ids.map((id,i)=>{const m=info[id]||{};
+      return `<div class="row" style="grid-template-columns:1fr auto"><div><div class="nm">${esc(m.nombre||m.correo||'Persona')}</div><div class="sub">${esc(m.correo||'')}</div></div><button class="ghost" style="color:var(--bad)" onclick="quitarUI(${i})">Quitar</button></div>`}).join('')
+      ||'<p class="hint">Todavía no compartes tus cuentas con nadie.</p>';
+    $('comp-b').innerHTML=`<h3 style="margin:4px 0 2px;font-size:15px">Comparten contigo</h3>${lista}
+      <h3 style="margin:16px 0 2px;font-size:15px">Invitaciones pendientes</h3><div id="comp-pend"><p class="hint">Cargando…</p></div>
+      <h3 style="margin:16px 0 2px;font-size:15px">Invitar a alguien</h3>
+      <p class="hint" style="font-size:13px;line-height:1.5;margin-top:2px">Alguien de confianza (tu esposo, tu mamá…) llevará estas cuentas contigo: los dos ven y marcan lo mismo, cada quien con su propia clave.</p>
+      <label class="glab" for="comp-correo">Correo de la persona</label><input id="comp-correo" type="email" placeholder="correo@ejemplo.com">`;
+    cargarPendientes();
     a.textContent='Enviar invitación';
-    a.onclick=()=>{const c=($('comp-correo').value||'').trim().toLowerCase();
-      if(!c||!/.+@.+\..+/.test(c)){e.className='ferr';e.textContent='Escribe un correo válido.';return}
-      if(c===window.__miCorreo){e.className='ferr';e.textContent='Ese es tu propio correo.';return}
-      window.invitarHogar(c).then(()=>{e.className='ferr ok2';e.textContent='¡Invitación enviada! Le aparecerá a '+c+' al entrar — y si aún no tiene cuenta, la verá apenas se registre con ese correo.'})
-        .catch(x=>{e.className='ferr';e.textContent='No se pudo ('+((x&&x.code)||x)+'). Puede faltar actualizar las reglas.'})}}
-  $('comp').showModal()}
+    a.onclick=()=>{const c=($('comp-correo').value||'').trim().toLowerCase();e.className='ferr';e.textContent='';
+      if(!c||!/.+@.+\..+/.test(c)){e.textContent='Escribe un correo válido.';return}
+      if(c===window.__miCorreo){e.textContent='Ese es tu propio correo.';return}
+      if(Object.values(info).some(m=>(m.correo||'').toLowerCase()===c)){e.textContent='Esa persona ya comparte tus cuentas.';return}
+      window.invitarHogar(c).then(()=>{e.className='ferr ok2';e.textContent='¡Invitación enviada! Le aparecerá a '+c+' al entrar; si aún no tiene cuenta, la verá apenas se registre con ese correo.';$('comp-correo').value='';cargarPendientes()})
+        .catch(x=>{e.textContent=String(x&&x.code).includes('permission')?'No se pudo enviar. Puede que esa persona ya tenga una invitación pendiente de otra cuenta.':'No se pudo enviar ('+((x&&x.code)||x)+').'})}}
+  if(!$('comp').open)$('comp').showModal()}
+function cargarPendientes(){window.misInvitaciones().then(l=>{const p=$('comp-pend');if(!p)return;
+    p.innerHTML=l.map((i,k)=>`<div class="row" style="grid-template-columns:1fr auto"><div><div class="nm">${esc(i.correo)}</div><div class="sub">enviada el ${new Date(i.t).toLocaleDateString('es-CO',{day:'numeric',month:'short'})}</div></div><button class="ghost" onclick="cancelarInvUI(${k})">Cancelar</button></div>`).join('')||'<p class="hint">Ninguna.</p>';
+    window.__pendientes=l})
+  .catch(()=>{const p=$('comp-pend');if(p)p.innerHTML='<p class="hint">No se pudieron cargar.</p>'})}
+function cancelarInvUI(k){const i=(window.__pendientes||[])[k];if(!i)return;
+  if(!confirm('¿Cancelar la invitación a '+i.correo+'? Ya no podrá unirse con ella.'))return;
+  window.cancelarInvitacion(i.correo).then(cargarPendientes).catch(x=>alert('No se pudo ('+((x&&x.code)||x)+').'))}
+function quitarUI(i){const hd=window.__hogarDoc||{},id=(hd.miembros||[])[i];if(!id)return;const m=(hd.info||{})[id]||{};
+  if(!confirm('¿Quitar a '+(m.nombre||m.correo||'esta persona')+'? Dejará de ver y marcar tus cuentas de inmediato. Sus datos propios quedan intactos.'))return;
+  window.quitarMiembro(id).then(()=>{hd.miembros=(hd.miembros||[]).filter(x=>x!==id);if(hd.info)delete hd.info[id];abrirCompartir()})
+    .catch(x=>alert('No se pudo ('+((x&&x.code)||x)+').'))}
 function abrirPerfil(){$('pf-nombre').value=window.nombrePerfil||'';$('pf-correo').textContent='Correo de la cuenta: '+($('quiencorreo').textContent||'');$('pf-err').textContent='';$('perf').showModal()}
 document.getElementById('pf-guardar').onclick=()=>{const n=$('pf-nombre').value.trim();
   if(!n){$('pf-err').textContent='Escribe tu nombre.';return}
@@ -626,7 +650,8 @@ window.alCargarDatos=(d,u)=>{
   document.querySelector('.tabs').style.display=solo?'none':'';
   $('btn-desc').style.display=$('btn-sub').style.display=$('btn-comp').style.display=solo?'none':'';
   document.querySelector('header small').innerHTML=solo?'Panel de administración':SUBTITULO;
-  if(solo)tab='admin';else if(tab==='admin'&&!window.esAdmin)tab='mes';$('gate').style.display='none';render();if(primera)window.scrollTo(0,0)};
+  if(solo)tab='admin';else if(tab==='admin'&&!window.esAdmin)tab='mes';$('gate').style.display='none';render();if(primera)window.scrollTo(0,0);
+  try{const av=sessionStorage.getItem('melvu-aviso');if(av){sessionStorage.removeItem('melvu-aviso');setTimeout(()=>alert(av),400)}}catch(e){}};
 window.cerrarPerfil=()=>$('perfil').classList.remove('open');
 document.addEventListener('click',e=>{const w=$('quienw');if(w&&!w.contains(e.target))cerrarPerfil()});
 window.alSalir=()=>{ADMINLIST=null;ADMINQ='';window.esAdmin=false;window.esAdminSolo=false;document.querySelector('.tabs').style.display='';document.querySelector('header small').innerHTML=SUBTITULO;$('btn-desc').style.display=$('btn-sub').style.display=$('btn-comp').style.display='';$('tab-admin').style.display='none';if(tab==='admin')tab='mes';if(window.setModo)setModo('entrar');S=JSON.parse(JSON.stringify(SEED));$('gate').style.display='';$('gerr').textContent=''};
@@ -635,7 +660,7 @@ render();
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendPasswordResetEmail} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,doc,getDoc,setDoc,deleteDoc,addDoc,onSnapshot,collection,getDocs} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,doc,getDoc,setDoc,deleteDoc,addDoc,onSnapshot,collection,getDocs,updateDoc,arrayUnion,arrayRemove,deleteField,query,where} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDt19WrZ5pXHhqegnWRZs50D3pu2IGZ9xI",
@@ -740,11 +765,17 @@ onAuthStateChanged(auth,async u=>{
     if(!us.exists())await setDoc(uref,{hogar,correo:u.email||'',nombre:dr.nombre||u.displayName||'',apellido:dr.apellido||'',apodo:dr.apodo||'',nacimiento:dr.nacimiento||'',genero:dr.genero||'',creado:new Date().toISOString()});
     ref=doc(db,'hogares',hogar);
     const lioDatos=e=>{if(!auth.currentUser)return;  // al cerrar sesión la escucha se corta: no es un error
+      if(window.__comparto&&String(e&&e.code).includes('permission')){   // la persona dueña la quitó del grupo
+        setDoc(urefG,{hogar:auth.currentUser.uid},{merge:true}).then(()=>{
+          try{sessionStorage.setItem('melvu-aviso','Ya no compartes las cuentas de otra persona: te quitaron del grupo. Volviste a tus propios datos, que estaban guardados.')}catch(x){}
+          location.reload()}).catch(()=>{});
+        return}
       console.error('melvu: no se pudieron leer los datos',e);
       g('gerr').textContent='No pudimos abrir tus datos en este momento. Espera un minuto y vuelve a entrar; si sigue pasando, avísale a la administradora.'};
     if(dejar)dejar();
     dejar=onSnapshot(ref,snap=>{
       if(snap.metadata.hasPendingWrites)return;   // es un cambio mio, ya esta en pantalla
+      window.__hogarDoc=snap.exists()?snap.data():{};
       listo=true;window.alCargarDatos(snap.exists()?snap.data().datos:null,u)},
       lioDatos);
   }catch(e){console.error('melvu: no se pudieron leer los datos',e);g('gerr').textContent='No pudimos abrir tus datos en este momento. Espera un minuto y vuelve a entrar; si sigue pasando, avísale a la administradora.'}
@@ -758,10 +789,21 @@ window.cargarAdmins=async()=>{const r=await getDocs(collection(db,'admins'));ret
 window.cargarRegistro=async()=>{const r=await getDocs(collection(db,'registro'));return r.docs.map(d=>d.data())};
 window.adminHacer=(correo,si)=>si?setDoc(doc(db,'admins',correo),{desde:new Date().toISOString()}):deleteDoc(doc(db,'admins',correo));
 window.adminReset=correo=>sendPasswordResetEmail(auth,correo);
-window.invitarHogar=correo=>setDoc(doc(db,'invitaciones',correo),{de:window.__miCorreo,nombre:window.nombrePerfil||'',hogar:window.__miHogar,t:new Date().toISOString()});
-window.aceptarInv=async()=>{await setDoc(urefG,{hogar:window.invitacion.hogar},{merge:true});try{await deleteDoc(doc(db,'invitaciones',window.__miCorreo))}catch(e){}location.reload()};
+window.invitarHogar=async correo=>{const u=auth.currentUser;
+  await setDoc(doc(db,'hogares',u.uid),{dueno:{nombre:window.nombrePerfil||'',correo:u.email||''}},{merge:true});
+  await setDoc(doc(db,'invitaciones',correo),{de:u.email||'',nombre:window.nombrePerfil||'',hogar:u.uid,t:new Date().toISOString()})};
+window.aceptarInv=async()=>{const u=auth.currentUser,H=window.invitacion.hogar;
+  await updateDoc(doc(db,'hogares',H),{miembros:arrayUnion(u.uid),['info.'+u.uid]:{nombre:window.nombrePerfil||'',correo:u.email||'',desde:new Date().toISOString()}});
+  await setDoc(urefG,{hogar:H},{merge:true});
+  try{await deleteDoc(doc(db,'invitaciones',window.__miCorreo))}catch(e){}
+  location.reload()};
 window.rechazarInv=async()=>{try{await deleteDoc(doc(db,'invitaciones',window.__miCorreo))}catch(e){}window.invitacion=null;render()};
-window.dejarHogar=async()=>{await setDoc(urefG,{hogar:auth.currentUser.uid},{merge:true});location.reload()};
+window.dejarHogar=async()=>{const u=auth.currentUser;
+  try{await updateDoc(doc(db,'hogares',window.__miHogar),{miembros:arrayRemove(u.uid),['info.'+u.uid]:deleteField()})}catch(e){}
+  await setDoc(urefG,{hogar:u.uid},{merge:true});location.reload()};
+window.quitarMiembro=id=>updateDoc(doc(db,'hogares',auth.currentUser.uid),{miembros:arrayRemove(id),['info.'+id]:deleteField()});
+window.misInvitaciones=async()=>{const r=await getDocs(query(collection(db,'invitaciones'),where('de','==',auth.currentUser.email||'')));return r.docs.map(d=>({...d.data(),correo:d.id}))};
+window.cancelarInvitacion=c=>deleteDoc(doc(db,'invitaciones',c));
 window.guardarNube=d=>{if(!ref||!listo)return;clearTimeout(espera);
   espera=setTimeout(()=>setDoc(ref,{datos:d,act:new Date().toISOString()},{merge:true}).catch(()=>{}),600)};
 </script>
