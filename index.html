@@ -11,7 +11,9 @@
 :root{--ink:#2A1C38;--mute:#7a6f80;--line:#e9e1d6;--bg:#faf6ef;--card:#fffdf9;--vio:#7527A6;--vio2:#F3E9FA;--ok:#17a673;--ok2:#d9f5e8;--warn:#b07a2a;--warn2:#f8edd6;--bad:#B3261E;--bad2:#FBEAE8;--cy:#3d6b78;--cy2:#e3eef0;--serif:'Fraunces',Georgia,'Palatino Linotype',serif}
 *{box-sizing:border-box}
 body{margin:0;font-family:"Segoe UI",system-ui,Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:15px}
-header{background:#2A1C38;border-bottom:3px solid var(--vio);color:#fff;padding:18px 22px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+header{background:#2A1C38;border-bottom:3px solid var(--vio);color:#fff;padding:18px 22px;display:flex;flex-wrap:nowrap;gap:12px;align-items:center;justify-content:space-between}
+header>div:first-child{min-width:0}
+#quienw{flex:none}
 header h1{margin:0;font-size:30px;font-family:var(--serif);font-weight:400;letter-spacing:.01em}header h1 em{color:#CBA9F0;font-style:italic}
 header small{opacity:.9}
 main{max-width:1100px;margin:0 auto;padding:26px 16px 16px}
@@ -270,6 +272,11 @@ input[readonly]{background:#f3eef3;color:var(--mute)}
 @media (max-width:640px){
  body{font-size:14px}
  header{padding:14px 16px}header h1{font-size:25px}
+ .hsub{display:none}
+ #perfilbtn{max-width:150px}
+ #quien{display:inline-block;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
+ .tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+ .tabs button{flex:none;margin-right:10px}
  main{padding:12px}
  .cards{grid-template-columns:1fr 1fr;gap:8px}
  .card{padding:10px 12px}.card span{font-size:10px}.card b{font-size:17px}
@@ -386,7 +393,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
   </div>
 </div>
 <header>
-  <div><h1 class="marca">melvu</h1><small><span class="serifita">Mis <em>finanzas</em></span> · ingresos, deudas y gastos mes a mes</small></div>
+  <div><h1 class="marca">melvu</h1><small><span class="serifita">Mis <em>finanzas</em></span><span class="hsub"> · ingresos, deudas y gastos mes a mes</span></small></div>
   <div id="quienw">
     <button id="perfilbtn" class="hbtn" onclick="$('perfil').classList.toggle('open')"><span id="quien"></span> ▾</button>
     <div id="perfil">
