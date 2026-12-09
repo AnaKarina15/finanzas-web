@@ -129,6 +129,28 @@ header .marca{display:inline-block;font-weight:700;border-bottom:3px double #CBA
 .peligro{background:var(--bad)}
 .peligro:hover{background:#9d3742}
 .hint{font-size:12.5px;color:var(--mute);margin:8px 2px}
+.opi{padding:11px 0;border-top:1px solid var(--line)}
+#soporte{position:fixed;right:22px;bottom:22px;z-index:40;display:flex;align-items:flex-end;gap:10px}
+#soporte[hidden],#sop-panel[hidden],.sop-burbuja[hidden]{display:none}
+#sop-btn{width:58px;height:58px;border-radius:50%;padding:0;background:var(--vio);box-shadow:0 6px 18px rgba(60,30,90,.32);display:grid;place-items:center;flex:none;transition:transform .15s}
+#sop-btn:hover{background:#5E1F86;transform:translateY(-2px)}
+.sop-burbuja{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px 14px 4px 14px;box-shadow:0 6px 20px rgba(43,28,55,.16);max-width:230px;margin-bottom:10px;animation:sopEntra .25s ease-out}
+.sop-txt{background:none;color:var(--ink);font-weight:500;font-size:13.5px;line-height:1.45;text-align:left;padding:11px 30px 11px 13px;border-radius:14px}
+.sop-txt:hover{background:var(--vio2)}
+.sop-x{position:absolute;top:3px;right:3px;background:none;color:var(--mute);font-size:17px;line-height:1;padding:4px 7px}
+#sop-panel{position:fixed;right:22px;bottom:94px;z-index:41;width:min(370px,calc(100vw - 24px));background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 40px rgba(43,28,55,.28);overflow:hidden;animation:sopEntra .2s ease-out}
+.sop-cab{display:flex;gap:10px;align-items:center;background:#2A1C38;color:#fff;padding:12px 12px 12px 14px}
+.sop-cab b{font-size:14.5px}.sop-cab span{display:block;font-size:12px;color:#CBA9F0}
+.sop-ava{width:38px;height:38px;border-radius:50%;background:var(--vio);display:grid!important;place-items:center;flex:none}
+.sop-cerrar{margin-left:auto;background:none;color:#fff;font-size:20px;line-height:1;padding:4px 8px}
+.sop-cuerpo{padding:14px 16px 16px;max-height:min(62vh,520px);overflow:auto}
+.sop-msg{background:var(--vio2);border-radius:4px 14px 14px 14px;padding:10px 12px;font-size:13.5px;line-height:1.5;margin:0 0 6px}
+.sop-cuerpo textarea{font:inherit;font-size:14px;width:100%;padding:9px 11px;border:1px solid #d8cbbd;border-radius:10px;background:#fff;resize:vertical;min-height:70px}
+.sop-cuerpo .glab{margin-top:12px}
+.sop-cuerpo .gentrar{margin-top:14px}
+@keyframes sopEntra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.sop-burbuja,#sop-panel{animation:none}#sop-btn{transition:none}}
+@media (max-width:640px){#soporte{right:14px;bottom:14px}#sop-btn{width:54px;height:54px}#sop-panel{right:12px;left:12px;width:auto;bottom:80px}.sop-burbuja{max-width:200px}main{padding-bottom:84px}}
 @media (max-width:1024px) and (min-width:641px){
  .cards{grid-template-columns:repeat(3,1fr)}
  #view .acts button,#view>div>button{font-size:14px}
@@ -276,6 +298,17 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
   <div id="view"></div>
 </main>
 <footer>by <b>Ana Karina Rivera</b></footer>
+<div id="soporte" hidden>
+  <div id="sop-burbuja" class="sop-burbuja" hidden>
+    <button type="button" class="sop-x" aria-label="Cerrar el mensaje" onclick="cerrarBurbuja()">×</button>
+    <button type="button" class="sop-txt" onclick="abrirSoporte()">¿Cómo te va con melvu? Cuéntanos qué te gusta y qué mejorarías.</button>
+  </div>
+  <button type="button" id="sop-btn" aria-label="Abrir el asistente de opiniones" title="Ayúdanos a mejorar melvu" onclick="toggleSoporte()"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true"><line x1="16" y1="4.5" x2="16" y2="8" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="3.5" r="2.1" fill="#CBA9F0"/><rect x="3" y="13" width="3" height="6" rx="1.5" fill="#fff"/><rect x="26" y="13" width="3" height="6" rx="1.5" fill="#fff"/><rect x="6" y="8" width="20" height="16" rx="6" fill="#fff"/><circle cx="12" cy="15" r="2.2" fill="#7527A6"/><circle cx="20" cy="15" r="2.2" fill="#7527A6"/><path d="M12.5 19.3c1 1 2.2 1.5 3.5 1.5s2.5-.5 3.5-1.5" stroke="#7527A6" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+</div>
+<div id="sop-panel" role="dialog" aria-labelledby="sop-t" hidden>
+  <div class="sop-cab"><span class="sop-ava"><svg width="24" height="24" viewBox="0 0 32 32" fill="none" aria-hidden="true"><line x1="16" y1="4.5" x2="16" y2="8" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="3.5" r="2.1" fill="#CBA9F0"/><rect x="3" y="13" width="3" height="6" rx="1.5" fill="#fff"/><rect x="26" y="13" width="3" height="6" rx="1.5" fill="#fff"/><rect x="6" y="8" width="20" height="16" rx="6" fill="#fff"/><circle cx="12" cy="15" r="2.2" fill="#7527A6"/><circle cx="20" cy="15" r="2.2" fill="#7527A6"/><path d="M12.5 19.3c1 1 2.2 1.5 3.5 1.5s2.5-.5 3.5-1.5" stroke="#7527A6" stroke-width="1.8" stroke-linecap="round"/></svg></span><div><b id="sop-t">Asistente de melvu</b><span>Tu opinión nos ayuda a mejorar</span></div><button type="button" class="sop-cerrar" aria-label="Cerrar" onclick="cerrarSoporte()">×</button></div>
+  <div class="sop-cuerpo" id="sop-cuerpo"></div>
+</div>
 
 <dialog id="dlg"><form method="dialog" onsubmit="return saveItem(event)">
   <h2 id="dlg-t" style="margin:0 0 6px"></h2>
@@ -474,6 +507,27 @@ function quitarUI(i){const hd=window.__hogarDoc||{},id=(hd.miembros||[])[i];if(!
   if(!confirm('¿Quitar a '+(m.nombre||m.correo||'esta persona')+'? Dejará de ver y marcar tus cuentas de inmediato. Sus datos propios quedan intactos.'))return;
   window.quitarMiembro(id).then(()=>{hd.miembros=(hd.miembros||[]).filter(x=>x!==id);if(hd.info)delete hd.info[id];abrirCompartir()})
     .catch(x=>alert('No se pudo ('+((x&&x.code)||x)+').'))}
+function formularioSoporte(){const n=(window.nombrePerfil||'').trim().split(' ')[0];
+  $('sop-cuerpo').innerHTML=`<p class="sop-msg">¡Hola${n?', '+esc(n):''}! Soy el asistente de melvu. Me encantaría saber qué piensas: lo que escribas lo lee directamente quien hace la app.</p>
+    <label class="glab" for="sop-gusta">¿Qué te ha gustado?</label><textarea id="sop-gusta" maxlength="2000" placeholder="Por ejemplo: marcar los pagos con un toque"></textarea>
+    <label class="glab" for="sop-mejora">¿Qué te gustaría que tuviera o mejorara melvu?</label><textarea id="sop-mejora" maxlength="2000" placeholder="Por ejemplo: recordatorios antes de que venza una cuota"></textarea>
+    <p class="ferr" id="sop-err"></p>
+    <button type="button" class="gentrar" id="sop-enviar" onclick="enviarSoporte()">Enviar mi opinión</button>`}
+function abrirSoporte(){cerrarBurbuja();if(!$('sop-panel').hidden)return;formularioSoporte();$('sop-panel').hidden=false;$('sop-btn').setAttribute('aria-expanded','true');setTimeout(()=>{const t=$('sop-gusta');if(t)t.focus()},50)}
+function cerrarSoporte(){$('sop-panel').hidden=true;$('sop-btn').setAttribute('aria-expanded','false')}
+function toggleSoporte(){$('sop-panel').hidden?abrirSoporte():cerrarSoporte()}
+function cerrarBurbuja(){$('sop-burbuja').hidden=true;try{sessionStorage.setItem('melvu-burbuja','1')}catch(e){}}
+function mostrarSoporte(si){$('soporte').hidden=!si;if(!si){cerrarSoporte();$('sop-burbuja').hidden=true;return}
+  let vista=false;try{vista=!!sessionStorage.getItem('melvu-burbuja')}catch(e){}
+  if(!vista)setTimeout(()=>{if(!$('soporte').hidden&&$('sop-panel').hidden)$('sop-burbuja').hidden=false},2500)}
+function enviarSoporte(){const g=$('sop-gusta').value.trim(),m=$('sop-mejora').value.trim(),e=$('sop-err'),b=$('sop-enviar');e.textContent='';
+  if(!g&&!m){e.textContent='Escribe algo en al menos una de las dos preguntas.';return}
+  b.disabled=true;b.textContent='Enviando…';
+  window.enviarOpinion({gusta:g,mejorar:m}).then(()=>{
+    $('sop-cuerpo').innerHTML=`<p class="sop-msg">¡Gracias! Tu opinión ya le llegó a quien hace melvu. Cada comentario nos ayuda a decidir qué mejorar.</p>
+      <div class="acts" style="justify-content:flex-start"><button type="button" class="soft" onclick="formularioSoporte()">Enviar otra opinión</button><button type="button" class="ghost" onclick="cerrarSoporte()">Cerrar</button></div>`})
+  .catch(x=>{console.error('melvu: no se pudo enviar la opinión',x);b.disabled=false;b.textContent='Enviar mi opinión';e.textContent='No se pudo enviar en este momento. Inténtalo de nuevo en un minuto.'})}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sop-panel').hidden){cerrarSoporte();$('sop-btn').focus()}});
 function abrirPerfil(){$('pf-nombre').value=window.nombrePerfil||'';$('pf-correo').textContent='Correo de la cuenta: '+($('quiencorreo').textContent||'');$('pf-err').textContent='';$('perf').showModal()}
 document.getElementById('pf-guardar').onclick=()=>{const n=$('pf-nombre').value.trim();
   if(!n){$('pf-err').textContent='Escribe tu nombre.';return}
@@ -523,12 +577,12 @@ function adminRol(correo,si){if(!correo)return;
 function viewAdmin(){
   if(!window.esAdmin)return'<p class="hint">Esta pestaña es solo para administración.</p>';
   if(ADMINLIST===null){ADMINLIST='cargando';
-    Promise.all([window.cargarUsuarios(),window.cargarHogares(),window.cargarAdmins().catch(()=>[]),window.cargarRegistro().catch(()=>[])]).then(([us,hs,ad,lg])=>{
-      ADMINLIST={users:us.sort((x,y)=>String(y.creado||'').localeCompare(String(x.creado||''))),hogares:hs,admins:new Set(ad),log:lg.sort((x,y)=>String(y.t||'').localeCompare(String(x.t||'')))};if(tab==='admin')render()})
+    Promise.all([window.cargarUsuarios(),window.cargarHogares(),window.cargarAdmins().catch(()=>[]),window.cargarRegistro().catch(()=>[]),window.cargarOpiniones().catch(()=>[])]).then(([us,hs,ad,lg,op])=>{
+      ADMINLIST={users:us.sort((x,y)=>String(y.creado||'').localeCompare(String(x.creado||''))),hogares:hs,admins:new Set(ad),log:lg.sort((x,y)=>String(y.t||'').localeCompare(String(x.t||''))),opiniones:op.sort((x,y)=>String(y.t||'').localeCompare(String(x.t||'')))};if(tab==='admin')render()})
       .catch(e=>{ADMINLIST={error:(e&&e.code)||String(e)};if(tab==='admin')render()})}
   if(ADMINLIST==='cargando')return'<section><h2>Panel de administración</h2><p class="hint">Cargando…</p></section>';
   if(ADMINLIST.error)return `<section><h2>Panel de administración</h2><p class="hint" style="color:var(--bad)">No se pudo leer (${esc(ADMINLIST.error)}). Falta publicar las reglas con el permiso de administración.</p></section>`;
-  const L=ADMINLIST.users,H=ADMINLIST.hogares,ADM=ADMINLIST.admins||new Set(),LOG=ADMINLIST.log||[];
+  const L=ADMINLIST.users,H=ADMINLIST.hogares,ADM=ADMINLIST.admins||new Set(),LOG=ADMINLIST.log||[],OPI=ADMINLIST.opiniones||[];
   const act=L.filter(u=>u.activo!==false).length,nue=L.filter(u=>String(u.creado||'').slice(0,7)===NOW).length;
   const q=ADMINQ.trim().toLowerCase();
   const lis=q?L.filter(u=>((u.nombre||'')+' '+(u.apellido||'')+' '+(u.apodo||'')+' '+(u.correo||'')).toLowerCase().includes(q)):L;
@@ -561,6 +615,10 @@ function viewAdmin(){
      const bit=LOG.slice(0,15).map(e=>`<div class="row" style="grid-template-columns:auto 1fr"><span class="sub" style="white-space:nowrap">${new Date(e.t).toLocaleString('es-CO',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}</span><span>${esc(e.nombre||e.correo||'Alguien')} entró</span></div>`).join('')||'<p class="hint">Aún no hay entradas anotadas; se empiezan a contar desde hoy.</p>';
      return `<section><h2>Entradas por día <span class="sub">últimos 14 días</span></h2><svg viewBox="0 0 368 88" width="100%" style="max-width:430px;display:block" role="img" aria-label="Entradas por día">${barras}</svg></section>
       <section><h2>Bitácora <span class="sub">últimas ${Math.min(15,LOG.length)}</span></h2>${bit}</section>`})()}
+   <section><h2>Opiniones <span class="sub">${OPI.length}</span></h2>${OPI.slice(0,30).map(o=>{const tx=v=>esc(v).replace(/\n/g,'<br>');
+     return `<div class="opi"><div><div class="nm">${esc(o.nombre||o.correo||'Alguien')} <span class="sub">· ${o.t?new Date(o.t).toLocaleDateString('es-CO',{day:'numeric',month:'short',year:'numeric'}):''}</span></div>
+      ${o.gusta?`<p class="sub" style="margin:5px 0 0;line-height:1.5"><b style="color:var(--ok)">Le gustó:</b> ${tx(o.gusta)}</p>`:''}
+      ${o.mejorar?`<p class="sub" style="margin:5px 0 0;line-height:1.5"><b style="color:var(--vio)">Le gustaría:</b> ${tx(o.mejorar)}</p>`:''}</div></div>`}).join('')||'<p class="hint">Todavía no hay opiniones. Las que la gente envíe con el robot de abajo a la derecha aparecerán aquí.</p>'}</section>
    <section><h2>Personas <span class="sub">${lis.length}</span></h2><table><tr><th style="text-align:left">Persona</th><th style="text-align:left">Correo</th><th style="text-align:left">Última actividad</th><th>Acciones</th></tr>${rows}</table></section>
    <p class="hint">Solo administración ve esta pestaña. "Ver resumen" muestra los totales de la cuenta; "Descargar" baja sus datos como respaldo; "Subir datos" los reemplaza por un archivo; "Desactivar" le impide entrar hasta que la actives.</p>`}
 function go(t){tab=window.esAdminSolo?'admin':t;render();window.scrollTo(0,0)}
@@ -651,10 +709,11 @@ window.alCargarDatos=(d,u)=>{
   $('btn-desc').style.display=$('btn-sub').style.display=$('btn-comp').style.display=solo?'none':'';
   document.querySelector('header small').innerHTML=solo?'Panel de administración':SUBTITULO;
   if(solo)tab='admin';else if(tab==='admin'&&!window.esAdmin)tab='mes';$('gate').style.display='none';render();if(primera)window.scrollTo(0,0);
-  try{const av=sessionStorage.getItem('melvu-aviso');if(av){sessionStorage.removeItem('melvu-aviso');setTimeout(()=>alert(av),400)}}catch(e){}};
+  try{const av=sessionStorage.getItem('melvu-aviso');if(av){sessionStorage.removeItem('melvu-aviso');setTimeout(()=>alert(av),400)}}catch(e){}
+  mostrarSoporte(!solo)};
 window.cerrarPerfil=()=>$('perfil').classList.remove('open');
 document.addEventListener('click',e=>{const w=$('quienw');if(w&&!w.contains(e.target))cerrarPerfil()});
-window.alSalir=()=>{ADMINLIST=null;ADMINQ='';window.esAdmin=false;window.esAdminSolo=false;document.querySelector('.tabs').style.display='';document.querySelector('header small').innerHTML=SUBTITULO;$('btn-desc').style.display=$('btn-sub').style.display=$('btn-comp').style.display='';$('tab-admin').style.display='none';if(tab==='admin')tab='mes';if(window.setModo)setModo('entrar');S=JSON.parse(JSON.stringify(SEED));$('gate').style.display='';$('gerr').textContent=''};
+window.alSalir=()=>{mostrarSoporte(false);ADMINLIST=null;ADMINQ='';window.esAdmin=false;window.esAdminSolo=false;document.querySelector('.tabs').style.display='';document.querySelector('header small').innerHTML=SUBTITULO;$('btn-desc').style.display=$('btn-sub').style.display=$('btn-comp').style.display='';$('tab-admin').style.display='none';if(tab==='admin')tab='mes';if(window.setModo)setModo('entrar');S=JSON.parse(JSON.stringify(SEED));$('gate').style.display='';$('gerr').textContent=''};
 render();
 </script>
 <script type="module">
@@ -804,6 +863,8 @@ window.dejarHogar=async()=>{const u=auth.currentUser;
 window.quitarMiembro=id=>updateDoc(doc(db,'hogares',auth.currentUser.uid),{miembros:arrayRemove(id),['info.'+id]:deleteField()});
 window.misInvitaciones=async()=>{const r=await getDocs(query(collection(db,'invitaciones'),where('de','==',auth.currentUser.email||'')));return r.docs.map(d=>({...d.data(),correo:d.id}))};
 window.cancelarInvitacion=c=>deleteDoc(doc(db,'invitaciones',c));
+window.enviarOpinion=o=>addDoc(collection(db,'opiniones'),{uid:auth.currentUser.uid,correo:auth.currentUser.email||'',nombre:window.nombrePerfil||'',gusta:o.gusta,mejorar:o.mejorar,t:new Date().toISOString()});
+window.cargarOpiniones=async()=>{const r=await getDocs(collection(db,'opiniones'));return r.docs.map(d=>({...d.data(),id:d.id}))};
 window.guardarNube=d=>{if(!ref||!listo)return;clearTimeout(espera);
   espera=setTimeout(()=>setDoc(ref,{datos:d,act:new Date().toISOString()},{merge:true}).catch(()=>{}),600)};
 </script>
