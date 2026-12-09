@@ -117,6 +117,9 @@ header .marca{display:inline-block;font-weight:700;border-bottom:3px double #CBA
 .xcerrar{background:var(--vio2);color:var(--ink);width:34px;height:34px;border-radius:50%;padding:0;font-size:19px;line-height:1;flex:none}
 .xcerrar:hover{background:#e6d6f2}
 input[readonly]{background:#f3eef3;color:var(--mute)}
+.money{position:relative;display:block}
+.money::before{content:"$";position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--mute);font-weight:600;pointer-events:none}
+.money input{padding-left:26px;font-variant-numeric:tabular-nums}
 #gate.cargando>.gbox,#gate.cargando>.gart,#gate.cargando>.gcred{display:none}
 #gate:not(.cargando)>.gcarga{display:none}
 .gcarga{grid-column:1/-1;grid-row:1/-1;align-self:center;justify-self:center;text-align:center;color:var(--mute);font-size:14px}
@@ -425,8 +428,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
   <h2 id="dlg-t" style="margin:0 0 6px"></h2>
   <label>Nombre</label><input id="f-name" required maxlength="60">
   <div id="f-catw"><label>Categoría</label><select id="f-cat"><option value="fijo">Gasto fijo</option><option value="var">Gasto variable</option><option value="prest">Préstamo</option></select></div>
-  <label id="f-cuota-l">Valor de la cuota o del gasto, cada mes</label><input id="f-cuota" type="number" min="0" step="1" placeholder="Ej: 150000">
-  <div id="f-totw"><label>Valor total: cuánto debes hoy en total</label><input id="f-total" type="number" min="0" step="1" placeholder="Déjalo vacío si no es una deuda">
+  <label id="f-cuota-l">Valor de la cuota o del gasto, cada mes</label><span class="money"><input id="f-cuota" type="text" inputmode="numeric" autocomplete="off" placeholder="Ej: 150.000"></span>
+  <div id="f-totw"><label>Valor total: cuánto debes hoy en total</label><span class="money"><input id="f-total" type="text" inputmode="numeric" autocomplete="off" placeholder="Déjalo vacío si no es una deuda"></span>
   <p class="hint" style="margin:4px 2px 0">Si escribes un valor total, se vuelve una deuda y el saldo va bajando con cada cuota que pagues. Si lo dejas vacío, es un gasto que se repite cada mes.</p></div>
   <label>Empieza en</label><select id="f-from" style="text-transform:capitalize"></select>
   <label class="in" id="f-oncew"><input id="f-once" type="checkbox"> Solo ese mes (no se repite)</label>
@@ -468,6 +471,14 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
   <h2 id="adm-t" style="margin:0 0 10px"></h2>
   <div id="adm-b"></div>
   <div class="acts"><button type="button" class="soft" onclick="adm.close()">Cerrar</button></div>
+</div></dialog>
+
+<dialog id="dmonto"><div>
+  <div class="dhdr"><h2 id="dm-t" style="margin:0"></h2><button type="button" class="xcerrar" aria-label="Cerrar" onclick="dmonto.close()">×</button></div>
+  <p class="hint" id="dm-sub" style="margin:0 2px 2px"></p>
+  <label class="glab" for="dm-v">Valor</label><span class="money"><input id="dm-v" type="text" inputmode="numeric" autocomplete="off"></span>
+  <p class="ferr" id="dm-err"></p>
+  <div class="acts"><button type="button" class="soft" onclick="dmonto.close()">Cancelar</button><button type="button" id="dm-ok">Guardar</button></div>
 </div></dialog>
 
 <dialog id="admedit"><div>
@@ -524,23 +535,40 @@ function stats(ym){let pag=0,pend=0;S.items.forEach(it=>{Object.entries(S.pays[i
 const debtTotal=()=>S.items.filter(i=>i.type==='deuda').reduce((a,i)=>a+saldo(i),0);
 function lateTotal(){let t=0;months().forEach(ym=>S.items.forEach(it=>{if(late(it,ym))t+=due(it,ym)}));return t}
 
+const fmtNum=n=>n?Math.round(n).toLocaleString('es-CO'):'';
+const leerMonto=el=>Number(String(el.value).replace(/\D/g,''))||0;
+function ponerMonto(el,n){el.value=fmtNum(n)}
+function formatoMonto(el){el.addEventListener('input',()=>{
+  const pos=el.selectionStart||0,antes=el.value.slice(0,pos).replace(/\D/g,'').length;
+  const dig=el.value.replace(/\D/g,'').replace(/^0+(?=\d)/,'').slice(0,13);
+  el.value=dig?Number(dig).toLocaleString('es-CO'):'';
+  let k=0,i=0;while(i<el.value.length&&k<antes){if(/\d/.test(el.value[i]))k++;i++}
+  try{el.setSelectionRange(i,i)}catch(e){}})}
+document.querySelectorAll('.money input').forEach(formatoMonto);
+function pedirMonto(titulo,sub,inicial){return new Promise(res=>{const d=$('dmonto'),inp=$('dm-v');let hecho=false;
+  $('dm-t').textContent=titulo;$('dm-sub').textContent=sub||'';ponerMonto(inp,inicial||0);$('dm-err').textContent='';
+  $('dm-ok').onclick=()=>{const v=leerMonto(inp);if(!v){$('dm-err').textContent='Escribe un valor mayor que cero.';return}hecho=true;d.close();res(v)};
+  inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('dm-ok').click()}};inp.oninput=()=>{$('dm-err').textContent=''};
+  d.onclose=()=>{if(!hecho)res(null)};d.showModal();setTimeout(()=>{inp.focus();inp.select()},30)})}
 function toggle(id){const it=S.items.find(x=>x.id===id);S.pays[id]=S.pays[id]||{};
   if(paid(it,cur)!=null){delete S.pays[id][cur];if(S.paidIn[id])delete S.paidIn[id][cur]}
-  else{let v=due(it,cur);
-    if(!v){const t=prompt('¿Cuánto pagaste de "'+it.name+'" en '+mname(cur)+'?');if(t===null)return;v=Number(String(t).replace(/[^\d]/g,''));if(!v)return}
-    if(it.type==='deuda')v=Math.min(v,saldo(it));S.pays[id][cur]=v}
+  else{const fin=v=>{if(it.type==='deuda')v=Math.min(v,saldo(it));S.pays[id][cur]=v;save();render()},v=due(it,cur);
+    if(v)return fin(v);
+    pedirMonto('¿Cuánto pagaste?',it.name+' · '+mname(cur),0).then(x=>{if(x)fin(x)});return}
   save();render()}
 function payLate(id,m){const it=S.items.find(x=>x.id===id);let v=due(it,m);
-  if(!v){const t=prompt('¿Cuánto pagas de "'+it.name+'" ('+mname(m)+')?');if(t===null)return;v=Number(String(t).replace(/[^\d]/g,''));if(!v)return}
-  if(it.type==='deuda')v=Math.min(v,saldo(it));S.pays[id]=S.pays[id]||{};S.pays[id][m]=v;S.paidIn[id]=S.paidIn[id]||{};S.paidIn[id][m]=NOW;save();render()}
+  const fin=v=>{if(it.type==='deuda')v=Math.min(v,saldo(it));S.pays[id]=S.pays[id]||{};S.pays[id][m]=v;S.paidIn[id]=S.paidIn[id]||{};S.paidIn[id][m]=NOW;save();render()};
+  if(v)return fin(v);
+  pedirMonto('¿Cuánto pagas?',it.name+' · cuota de '+mname(m),0).then(x=>{if(x)fin(x)})}
 function undoLate(id,m){delete S.pays[id][m];if(S.paidIn[id])delete S.paidIn[id][m];save();render()}
 function lateHtml(){if(cur!==NOW)return'';let rows='';
   months().filter(m=>m<NOW).forEach(m=>S.items.forEach(it=>{
     if(late(it,m))rows+=`<div class="row late"><button class="chk" title="Pagar ahora" onclick="payLate('${it.id}','${m}')">✔</button><div><div class="nm">${esc(it.name)}<span class="tag t-late">Atrasada</span></div><div class="sub">Cuota de ${mname(m)}</div></div><div class="amt">${due(it,m)?fm(due(it,m)):'<span class="sub">sin cuota fija</span>'}</div><div><button class="soft" onclick="payLate('${it.id}','${m}')">Pagar ahora</button></div></div>`;
     else if(paid(it,m)!=null&&payMonth(it,m)===NOW)rows+=`<div class="row paid"><button class="chk" title="Deshacer" onclick="undoLate('${it.id}','${m}')">✔</button><div><div class="nm">${esc(it.name)}<span class="tag t-ok">Pagada este mes</span></div><div class="sub">Cuota de ${mname(m)}</div></div><div class="amt">${fm(paid(it,m))}</div><div></div></div>`}));
   return rows?`<section style="border-color:var(--bad)"><h2>Pendientes de meses anteriores</h2>${rows}</section>`:''}
-function changeAmt(id){const it=S.items.find(x=>x.id===id);const t=prompt('Valor pagado de "'+it.name+'" en '+mname(cur),paid(it,cur));if(t===null)return;
-  const v=Number(String(t).replace(/[^\d]/g,''));if(!v)return;delete S.pays[id][cur];S.pays[id][cur]=it.type==='deuda'?Math.min(v,saldo(it)):v;save();render()}
+function changeAmt(id){const it=S.items.find(x=>x.id===id);
+  pedirMonto('Cambiar el valor pagado',it.name+' · '+mname(cur),paid(it,cur)).then(v=>{if(!v)return;
+    delete S.pays[id][cur];S.pays[id][cur]=it.type==='deuda'?Math.min(v,saldo(it)):v;save();render()})}
 
 function rowHtml(it){const p=paid(it,cur),isP=p!=null,isL=late(it,cur);let sub='',tag='';
   if(it.type==='deuda'){const s=saldo(it),pct=it.total?Math.round(100*(it.total-s)/it.total):0;
@@ -1050,11 +1078,11 @@ function render(){['inicio','mes','anio','ing','admin'].forEach(t=>$('tab-'+t).c
 function syncForm(){const inc=editKind==='inc';$('f-catw').style.display=$('f-totw').style.display=inc?'none':'';
   $('f-cuota-l').textContent=inc?'Valor mensual':'Valor de la cuota o del gasto, cada mes'}
 function openForm(kind,x){editKind=kind;editing=x||null;$('dlg-t').textContent=(x?'Editar ':'Agregar ')+(kind==='inc'?'ingreso':'gasto, deuda o préstamo');$('f-cat').value=x&&x.cat?x.cat:'fijo';
-  $('f-name').value=x?x.name:'';$('f-cuota').value=x&&x.cuota?x.cuota:'';$('f-total').value=x&&x.total?saldo(x):'';$('f-once').checked=!!(x&&x.once);const f0=x?(x.once||x.from||START):cur,opts=[];let m=f0<NOW?f0:(NOW<START?START:NOW);for(let k=0;k<14;k++){opts.push(m);m=next(m)}if(!opts.includes(f0))opts.unshift(f0);$('f-from').innerHTML=opts.map(o=>`<option value="${o}">${mname(o)}</option>`).join('');$('f-from').value=f0;syncForm();dlg.showModal()}
+  $('f-name').value=x?x.name:'';ponerMonto($('f-cuota'),x&&x.cuota?x.cuota:0);ponerMonto($('f-total'),x&&x.total?saldo(x):0);$('f-once').checked=!!(x&&x.once);const f0=x?(x.once||x.from||START):cur,opts=[];let m=f0<NOW?f0:(NOW<START?START:NOW);for(let k=0;k<14;k++){opts.push(m);m=next(m)}if(!opts.includes(f0))opts.unshift(f0);$('f-from').innerHTML=opts.map(o=>`<option value="${o}">${mname(o)}</option>`).join('');$('f-from').value=f0;syncForm();dlg.showModal()}
 const openItem=id=>openForm('item',id&&S.items.find(x=>x.id===id)), openInc=id=>openForm('inc',id&&S.incomes.find(x=>x.id===id));
 function saveItem(e){e.preventDefault();const inc=editKind==='inc',x=editing||{id:'i'+Date.now()};x.from=$('f-from').value;
-  x.name=$('f-name').value.trim();x.cuota=Number($('f-cuota').value)||0;
-  if(!inc){x.cat=$('f-cat').value;const t=Number($('f-total').value)||0;
+  x.name=$('f-name').value.trim();x.cuota=leerMonto($('f-cuota'));
+  if(!inc){x.cat=$('f-cat').value;const t=leerMonto($('f-total'));
     if(t>0){x.type='deuda';x.total=t+(editing?paidTotal(x):0);delete x.once}else{x.type='gasto';delete x.total}}
   if(inc||x.type!=='deuda'){if($('f-once').checked)x.once=x.from;else delete x.once}
   if(!editing)(inc?S.incomes:S.items).push(x);save();dlg.close();render();return false}
