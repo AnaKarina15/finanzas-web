@@ -113,6 +113,13 @@ header .marca{display:inline-block;font-weight:700;border-bottom:3px double #CBA
 .gbtn-g:hover{background:#f7f8f8}
 .gerr{color:var(--bad);min-height:18px;margin:12px 0 0!important;font-size:13px;line-height:1.5}
 .gerr.ok{color:var(--ok)}
+#gate.cargando>.gbox,#gate.cargando>.gart,#gate.cargando>.gcred{display:none}
+#gate:not(.cargando)>.gcarga{display:none}
+.gcarga{grid-column:1/-1;grid-row:1/-1;align-self:center;justify-self:center;text-align:center;color:var(--mute);font-size:14px}
+.gmarca{font-family:var(--serif);font-weight:700;font-size:44px;color:var(--ink);border-bottom:4px double var(--vio);display:inline-block;padding:0 6px 6px;margin:0 0 22px}
+.gspin{display:block;width:30px;height:30px;margin:0 auto 12px;border-radius:50%;border:3px solid var(--vio2);border-top-color:var(--vio);animation:gira .8s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.gspin{animation:none;border-top-color:var(--vio2);background:var(--vio2)}}
 .ferr{color:var(--bad);font-size:12px;text-align:left;margin:4px 2px 0;min-height:0}
 .ferr.ok2{color:var(--ok);font-size:13px}
 #quienw{display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:#e9ddf2;font-size:13px}
@@ -257,7 +264,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 </style>
 </head>
 <body>
-<div id="gate">
+<div id="gate" class="cargando">
+  <div class="gcarga" role="status"><p class="marca gmarca">melvu</p><span class="gspin" aria-hidden="true"></span><p>Abriendo tus cuentas…</p></div>
   <div class="gbox">
     <h1 class="marca">melvu</h1>
     <p class="sub2">Mis <em>finanzas</em></p>
@@ -963,9 +971,10 @@ window.alCargarDatos=(d,u)=>{
   if(solo)tab='admin';else if(tab==='admin'&&!window.esAdmin)tab='inicio';$('gate').style.display='none';render();if(primera)window.scrollTo(0,0);
   try{const av=sessionStorage.getItem('melvu-aviso');if(av){sessionStorage.removeItem('melvu-aviso');setTimeout(()=>alert(av),400)}}catch(e){}
   mostrarSoporte(!solo)};
+setTimeout(()=>{const gt=$('gate');if(gt.classList.contains('cargando')&&!window.__authListo){gt.classList.remove('cargando');$('gerr').textContent='No pudimos conectarnos. Revisa tu internet y recarga la página.'}},12000);
 window.cerrarPerfil=()=>$('perfil').classList.remove('open');
 document.addEventListener('click',e=>{const w=$('quienw');if(w&&!w.contains(e.target))cerrarPerfil()});
-window.alSalir=()=>{mostrarSoporte(false);ADMINLIST=null;ADMINQ='';window.esAdmin=false;window.esAdminSolo=false;document.querySelector('.tabs').style.display='';document.querySelector('header small').innerHTML=SUBTITULO;$('btn-desc').style.display=$('btn-sub').style.display=$('btn-comp').style.display='';$('tab-admin').style.display='none';tab='inicio';if(window.setModo)setModo('entrar');S=JSON.parse(JSON.stringify(SEED));$('gate').style.display='';$('gerr').textContent=''};
+window.alSalir=()=>{$('gate').classList.remove('cargando');mostrarSoporte(false);ADMINLIST=null;ADMINQ='';window.esAdmin=false;window.esAdminSolo=false;document.querySelector('.tabs').style.display='';document.querySelector('header small').innerHTML=SUBTITULO;$('btn-desc').style.display=$('btn-sub').style.display=$('btn-comp').style.display='';$('tab-admin').style.display='none';tab='inicio';if(window.setModo)setModo('entrar');S=JSON.parse(JSON.stringify(SEED));$('gate').style.display='';$('gerr').textContent=window.__avisoSalida||'';window.__avisoSalida=''};
 render();
 </script>
 <script type="module">
@@ -1050,6 +1059,7 @@ g('gver').onclick=()=>{const c=g('gpass'),v=c.type==='password';c.type=v?'text':
   g('gver').title=g('gver').ariaLabel=v?'Ocultar la contraseña':'Mostrar la contraseña';c.focus()};
 window.salirNube=()=>signOut(auth);
 onAuthStateChanged(auth,async u=>{
+  window.__authListo=true;
   if(!u){if(dejar){dejar();dejar=null}ref=null;listo=false;window.alSalir();return}
   window.esAdmin=ADMINS.includes((u.email||'').toLowerCase());
   window.esAdminSolo=((u.email||'').toLowerCase()==='admin@melvu.com');
@@ -1059,19 +1069,20 @@ onAuthStateChanged(auth,async u=>{
     const uref=doc(db,'usuarios',u.uid), us=await getDoc(uref);
     urefG=uref;
     if(us.exists()&&us.data().activo===false){
-      g('gerr').textContent='Tu cuenta está desactivada. Habla con la administradora.';
+      window.__avisoSalida='Tu cuenta está desactivada. Habla con la administradora.';
       signOut(auth);return}
     const datosReg=us.exists()?us.data():(window.regDatos||{});
     window.generoPerfil=datosReg.genero||'';
     window.nombrePerfil=datosReg.apodo||[datosReg.nombre,datosReg.apellido].filter(Boolean).join(' ')||u.displayName||'';
     if(window.esAdminSolo){window.nombrePerfil='Admin de Melvu';window.generoPerfil='m'}
-    if(!window.esAdmin){try{window.esAdmin=(await getDoc(doc(db,'admins',(u.email||'').toLowerCase()))).exists()}catch(e){}}
+    const [admD,invD]=await Promise.all([window.esAdmin?null:getDoc(doc(db,'admins',(u.email||'').toLowerCase())).catch(()=>null),
+      getDoc(doc(db,'invitaciones',(u.email||'').toLowerCase())).catch(()=>null)]);
+    if(!window.esAdmin&&admD)window.esAdmin=admD.exists();
     g('tab-admin').style.display=window.esAdmin?'':'none';
     if(!window.__log){window.__log=1;addDoc(collection(db,'registro'),{t:new Date().toISOString(),uid:u.uid,correo:(u.email||'').toLowerCase(),nombre:window.nombrePerfil||''}).catch(()=>{})}
     const hogar=us.exists()&&us.data().hogar?us.data().hogar:u.uid;
     window.__miCorreo=(u.email||'').toLowerCase();window.__miHogar=hogar;window.__comparto=hogar!==u.uid;
-    try{const inv=await getDoc(doc(db,'invitaciones',window.__miCorreo));
-      window.invitacion=(inv.exists()&&inv.data().hogar!==hogar)?inv.data():null}catch(e){window.invitacion=null}
+    window.invitacion=(invD&&invD.exists()&&invD.data().hogar!==hogar)?invD.data():null;
     const dr=window.regDatos||{};
     if(!us.exists())await setDoc(uref,{hogar,correo:u.email||'',nombre:dr.nombre||u.displayName||'',apellido:dr.apellido||'',apodo:dr.apodo||'',nacimiento:dr.nacimiento||'',genero:dr.genero||'',creado:new Date().toISOString()});
     ref=doc(db,'hogares',hogar);
@@ -1081,7 +1092,7 @@ onAuthStateChanged(auth,async u=>{
           try{sessionStorage.setItem('melvu-aviso','Ya no compartes las cuentas de otra persona: te quitaron del grupo. Volviste a tus propios datos, que estaban guardados.')}catch(x){}
           location.reload()}).catch(()=>{});
         return}
-      console.error('melvu: no se pudieron leer los datos',e);
+      console.error('melvu: no se pudieron leer los datos',e);g('gate').classList.remove('cargando');
       g('gerr').textContent='No pudimos abrir tus datos en este momento. Espera un minuto y vuelve a entrar; si sigue pasando, avísale a la administradora.'};
     if(dejar)dejar();
     dejar=onSnapshot(ref,snap=>{
@@ -1089,7 +1100,7 @@ onAuthStateChanged(auth,async u=>{
       window.__hogarDoc=snap.exists()?snap.data():{};
       listo=true;window.alCargarDatos(snap.exists()?snap.data().datos:null,u)},
       lioDatos);
-  }catch(e){console.error('melvu: no se pudieron leer los datos',e);g('gerr').textContent='No pudimos abrir tus datos en este momento. Espera un minuto y vuelve a entrar; si sigue pasando, avísale a la administradora.'}
+  }catch(e){console.error('melvu: no se pudieron leer los datos',e);g('gate').classList.remove('cargando');g('gerr').textContent='No pudimos abrir tus datos en este momento. Espera un minuto y vuelve a entrar; si sigue pasando, avísale a la administradora.'}
 });
 window.cargarUsuarios=async()=>{const r=await getDocs(collection(db,'usuarios'));return r.docs.map(d=>({...d.data(),uid:d.id}))};
 window.guardarPerfilNube=async n=>{await setDoc(urefG,{nombre:n},{merge:true});window.nombrePerfil=n};
