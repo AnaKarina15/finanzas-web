@@ -146,7 +146,7 @@ input[readonly]{background:#f3eef3;color:var(--mute)}
 .dcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:0 1px 2px rgba(60,40,70,.06);min-width:0}
 .dcard h2{font-family:var(--serif);font-weight:400;font-size:18px;margin:0 0 12px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .dcard h2 .sub{font-family:inherit}
-.dtile{display:flex;flex-direction:column;justify-content:center;padding:13px 18px}
+.dtile{display:flex;flex-direction:column;justify-content:flex-start;padding:13px 18px}
 .dtile span{display:block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
 .dtile b{display:block;font-size:24px;font-weight:600;margin-top:4px;line-height:1.15;color:var(--ink)}
 .dtile small{display:block;font-size:12.5px;color:var(--mute);margin-top:3px}
@@ -607,9 +607,9 @@ function viewInicio(){
   <div class="dash">
    <div class="dtiles">
    <div class="dcard dtile dhero"><span>Te queda este mes</span><b class="${queda<0?'neg':''}">${fm(queda)}</b><small>${st.ing?'de '+fm(st.ing)+' de ingresos, después de todos los pagos del mes':'Agrega tus ingresos para calcularlo'}</small></div>
-   <div class="dcard dtile dt1"><span>Ingresos del mes</span><b style="color:var(--s1)">${fm(st.ing)}</b></div>
+   <div class="dcard dtile dt1"><span>Ingresos del mes</span><b style="color:var(--s1)">${fm(st.ing)}</b><small>${(()=>{const k=S.incomes.filter(i=>applies(i,M)).length;return k?k+(k===1?' ingreso':' ingresos')+' este mes':'Agrega tus ingresos'})()}</small></div>
    <div class="dcard dtile dt1"><span>Pagos del mes</span><b style="color:var(--s2)">${fm(st.plan)}</b><small>${fm(st.pend)} por pagar</small></div>
-   <div class="dcard dtile dt1"><span>Debes en total</span><b>${fm(debtTotal())}</b></div>
+   <div class="dcard dtile dt1"><span>Debes en total</span><b>${fm(debtTotal())}</b><small>${(()=>{const k=S.items.filter(i=>i.type==='deuda'&&saldo(i)>0).length;return k?k+(k===1?' deuda con saldo':' deudas con saldo'):'Sin deudas registradas'})()}</small></div>
    </div>
 
    <div class="dcard dchartc"><h2>Ingresos y pagos por mes <span class="sub">${g.length>1?'últimos '+g.length+' meses':''}</span></h2>
