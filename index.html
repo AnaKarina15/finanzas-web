@@ -460,7 +460,7 @@ let S=JSON.parse(JSON.stringify(SEED));
 S.items.forEach(x=>{if(!x.cat)x.cat='var'});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(window.guardarNube)window.guardarNube(S)};
 const now=new Date(), NOW=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
-let cur=NOW<START?START:NOW, tab='mes', editing=null, editKind='item', lastRep=null;
+let cur=NOW<START?START:NOW, tab='inicio', editing=null, editKind='item', lastRep=null;
 const $=id=>document.getElementById(id), dlg=$('dlg'), rep=$('rep');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fm=n=>'$'+Math.round(n||0).toLocaleString('es-CO');
@@ -959,12 +959,12 @@ window.alCargarDatos=(d,u)=>{
   document.querySelector('.tabs').style.display=solo?'none':'';
   $('btn-desc').style.display=$('btn-sub').style.display=$('btn-comp').style.display=solo?'none':'';
   document.querySelector('header small').innerHTML=solo?'Panel de administración':SUBTITULO;
-  if(solo)tab='admin';else if(tab==='admin'&&!window.esAdmin)tab='mes';$('gate').style.display='none';render();if(primera)window.scrollTo(0,0);
+  if(solo)tab='admin';else if(tab==='admin'&&!window.esAdmin)tab='inicio';$('gate').style.display='none';render();if(primera)window.scrollTo(0,0);
   try{const av=sessionStorage.getItem('melvu-aviso');if(av){sessionStorage.removeItem('melvu-aviso');setTimeout(()=>alert(av),400)}}catch(e){}
   mostrarSoporte(!solo)};
 window.cerrarPerfil=()=>$('perfil').classList.remove('open');
 document.addEventListener('click',e=>{const w=$('quienw');if(w&&!w.contains(e.target))cerrarPerfil()});
-window.alSalir=()=>{mostrarSoporte(false);ADMINLIST=null;ADMINQ='';window.esAdmin=false;window.esAdminSolo=false;document.querySelector('.tabs').style.display='';document.querySelector('header small').innerHTML=SUBTITULO;$('btn-desc').style.display=$('btn-sub').style.display=$('btn-comp').style.display='';$('tab-admin').style.display='none';if(tab==='admin')tab='mes';if(window.setModo)setModo('entrar');S=JSON.parse(JSON.stringify(SEED));$('gate').style.display='';$('gerr').textContent=''};
+window.alSalir=()=>{mostrarSoporte(false);ADMINLIST=null;ADMINQ='';window.esAdmin=false;window.esAdminSolo=false;document.querySelector('.tabs').style.display='';document.querySelector('header small').innerHTML=SUBTITULO;$('btn-desc').style.display=$('btn-sub').style.display=$('btn-comp').style.display='';$('tab-admin').style.display='none';tab='inicio';if(window.setModo)setModo('entrar');S=JSON.parse(JSON.stringify(SEED));$('gate').style.display='';$('gerr').textContent=''};
 render();
 </script>
 <script type="module">
