@@ -150,7 +150,8 @@ input[readonly]{background:#f3eef3;color:var(--mute)}
 .dtile span{display:block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
 .dtile b{display:block;font-size:24px;font-weight:600;margin-top:4px;line-height:1.15;color:var(--ink)}
 .dtile small{display:block;font-size:12.5px;color:var(--mute);margin-top:3px}
-.dhero{grid-column:span 3}.dhero b{font-size:40px;line-height:1.05;letter-spacing:-.01em}
+.dtiles{grid-column:1/-1;display:grid;grid-template-columns:1.35fr 1fr 1fr 1fr;gap:14px}
+.dhero b{font-size:32px;line-height:1.05;letter-spacing:-.01em}
 .dhero b.neg{color:var(--bad)}
 .dt1{grid-column:span 1}
 .dchartc{grid-column:span 4}.dside{grid-column:span 2}
@@ -193,6 +194,12 @@ input[readonly]{background:#f3eef3;color:var(--mute)}
 .dlist .dmeter{grid-column:1/3;height:6px;margin-top:2px}
 .dver{background:none;color:var(--vio);padding:0;font-size:13px;font-weight:600;text-decoration:underline;margin-top:8px}
 .dtip2{font-size:14px;line-height:1.6;margin:0}
+.dconsejo{display:flex;gap:14px;align-items:center;background:linear-gradient(120deg,#7527A6,#5a1f88);color:#fff;border-radius:14px;padding:14px 18px;margin:0 0 14px;box-shadow:0 4px 14px rgba(117,39,166,.25)}
+.dbombillo{flex:none;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.16);display:grid;place-items:center;color:#FFE08A}
+.dconsejo .dct{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#E9D7F7}
+.dconsejo b{font-size:16px;margin-right:6px}
+.dconsejo .dcx{font-size:14px;line-height:1.5;color:#F6EEFC}
+@media (max-width:640px){.dconsejo{align-items:flex-start;padding:13px 14px}.dconsejo b{display:block;margin:2px 0}}
 .dt2{grid-column:span 2}.dhalf{grid-column:span 3}.dfull{grid-column:1/-1}
 .dash{--s3:#c27c0e}
 .dtile b.neg{color:var(--bad)}
@@ -230,8 +237,8 @@ input[readonly]{background:#f3eef3;color:var(--mute)}
 @media (prefers-reduced-motion:reduce){.sw::after{transition:none}}
 @media (max-width:640px){.afiltros input{width:100%}.afiltros{width:100%}}
 .dtip2 b{display:block;font-size:15px;margin-bottom:4px}
-@media (max-width:1024px){.dash{grid-template-columns:repeat(2,1fr)}.dhero{grid-column:span 2}.dt1{grid-column:span 1}.dchartc,.dside,.dthird{grid-column:span 2}}
-@media (max-width:640px){.dash{grid-template-columns:1fr}.dhero,.dt1,.dchartc,.dside,.dthird{grid-column:auto}.dhero b{font-size:36px}.dsaludo{font-size:21px}}
+@media (max-width:1024px){.dash{grid-template-columns:repeat(2,1fr)}.dtiles{grid-template-columns:1fr 1fr}.dhero{grid-column:span 2}.dt1{grid-column:span 1}.dchartc,.dside,.dthird{grid-column:span 2}}
+@media (max-width:640px){.dash{grid-template-columns:1fr}.dhero,.dt1,.dchartc,.dside,.dthird{grid-column:auto}.dtiles{grid-template-columns:1fr}.dhero{grid-column:auto}.dhero b{font-size:30px}.dsaludo{font-size:21px}}
 #soporte{position:fixed;right:22px;bottom:22px;z-index:40;display:flex;align-items:flex-end;gap:10px}
 #soporte[hidden],#sop-panel[hidden],.sop-burbuja[hidden]{display:none}
 #sop-btn{width:58px;height:58px;border-radius:50%;padding:0;background:var(--vio);box-shadow:0 6px 18px rgba(60,30,90,.32);display:grid;place-items:center;flex:none;transition:transform .15s}
@@ -546,25 +553,44 @@ function rowHtml(it){const p=paid(it,cur),isP=p!=null,isL=late(it,cur);let sub='
    <div class="amt">${v?fm(v):'<span class="sub">sin cuota fija</span>'}${isP?`<br><button class="ghost" onclick="changeAmt('${it.id}')">cambiar valor</button>`:''}</div>
    <div><button class="ghost" title="Editar" onclick="openItem('${it.id}')">✎</button><button class="ghost" title="Eliminar" onclick="delItem('${it.id}')">🗑</button></div></div>`}
 
-const TIPS=[
+const TIPS_GEN=[
  ['Marca cada pago apenas lo hagas','Así el saldo de tus deudas siempre está al día y no tienes que acordarte después.'],
- ['Revisa el mes que empieza','Mira qué cuotas vencen este mes en la pestaña Mes para que ninguna te tome por sorpresa.'],
- ['Guarda un respaldo','Descarga tus datos de vez en cuando desde tu nombre, arriba a la derecha.'],
- ['Ojo con los gastos variables','Son los que más fácil se ajustan cuando el mes viene apretado.'],
- ['Revisa el informe en familia','El informe del mes en PDF ayuda a ver juntos en qué se va la plata.'],
+ ['Revisa el informe en familia','El informe del mes en PDF, en Análisis, ayuda a ver juntos en qué se va la plata.'],
+ ['Mira cómo baja tu deuda','En Análisis ves mes a mes cuándo quedarías libre de cada deuda.'],
  ['Anota también lo pequeño','Los gastos chiquitos que se repiten suman más de lo que parece.'],
- ['Ponte al día primero','Si quedó algo atrasado, lo encuentras en Mes, en Pendientes de meses anteriores.']];
+ ['Guarda un respaldo de vez en cuando','Descarga tus datos desde tu nombre, arriba a la derecha.']];
+function consejoDe(M,st,lt,queda){
+  const itemsMes=S.items.filter(i=>shown(i,M)).length,sinCuota=S.items.some(i=>i.type==='deuda'&&saldo(i)>0&&!(i.cuota>0));
+  if(!st.ing&&!itemsMes&&!S.items.length)return['Empieza por tus ingresos','Anota primero lo que te entra cada mes en la pestaña Ingresos; luego tus gastos fijos, que son los más fáciles de recordar.'];
+  if(lt>0)return['Ponte al día primero','Lo atrasado está en Mes, en Pendientes de meses anteriores. Si lo pagas ahí, el pago cuenta en este mes.'];
+  if(!st.ing)return['Anota tus ingresos','Sin ellos la app no puede decirte cuánto te queda. Se agregan en la pestaña Ingresos.'];
+  if(!itemsMes)return['Empieza por los gastos fijos','Los que se repiten cada mes, como mercado o servicios. Luego suma tus deudas con su valor total.'];
+  if(queda<0)return['Mira los gastos variables','Son los que más fácil se ajustan cuando el mes viene apretado. Revísalos en la pestaña Mes.'];
+  if(M===NOW&&st.pend>0&&diasQuedanMes()<=5)return['Revisa lo que falta','Antes de que cierre el mes, mira en la pestaña Mes qué cuotas siguen sin marcar.'];
+  if(sinCuota)return['Ponle cuota a tus deudas','Las deudas sin cuota fija no salen en la proyección de Análisis. Edítalas y escribe cuánto pagas al mes.'];
+  if(st.plan>0&&st.pend===0)return['Buen momento para un respaldo','Ya pagaste todo el mes: descarga tus datos desde tu nombre, arriba a la derecha.'];
+  if(queda<st.ing*0.1)return['Cuida el margen','Te queda poco este mes: anota también los gastos pequeños, que suman más de lo que parece.'];
+  return TIPS_GEN[Math.floor(Date.now()/864e5)%TIPS_GEN.length]}
 const fmC=n=>{n=Math.round(n||0);if(Math.abs(n)>=1e6)return'$'+(n/1e6).toLocaleString('es-CO',{maximumFractionDigits:1})+' M';if(Math.abs(n)>=1e3)return'$'+Math.round(n/1e3).toLocaleString('es-CO')+' mil';return fm(n)};
 const mcorto=ym=>{const[y,m]=ym.split('-');return['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][m-1]+' '+y.slice(2)};
 function datosGrafica(){const M=NOW<START?START:NOW;return months().filter(m=>m<=M).slice(-12).map(m=>{const t=stats(m);return{m,ing:t.ing,pag:t.pag}})}
+function diasQuedanMes(){const h=new Date();return new Date(h.getFullYear(),h.getMonth()+1,0).getDate()-h.getDate()}
+function estadoMes(M,st,lt,queda){
+  const itemsMes=S.items.filter(i=>shown(i,M)).length;
+  if(!st.ing&&!itemsMes&&!S.items.length)return['st-neu','i','Empieza a llenar tus cuentas','Agrega tus ingresos y tus gastos para ver aquí cómo vas.'];
+  if(lt>0)return['st-bad','!','Tienes pagos atrasados',`Quedaron ${fm(lt)} sin pagar de meses anteriores.`+(st.ing&&queda<0?` Además, los pagos de este mes superan tus ingresos por ${fm(-queda)}.`:'')];
+  if(!st.ing)return['st-neu','i','Te falta registrar tus ingresos',`Ya tienes ${fm(st.plan)} en pagos este mes. Agrega tus ingresos en la pestaña Ingresos para saber si te alcanza.`];
+  if(!itemsMes)return['st-neu','i','Ya tienes tus ingresos','Ahora agrega tus gastos y deudas del mes para ver cuánto te queda.'];
+  if(queda<0)return['st-warn','!','El mes viene ajustado',`Los pagos de este mes superan tus ingresos por ${fm(-queda)}.`];
+  if(M===NOW&&st.pend>0){const d=diasQuedanMes();
+    if(d<=5)return['st-warn','!',d===0?'Hoy termina el mes':d===1?'Queda 1 día del mes':`Quedan ${d} días del mes`,`Te falta pagar ${fm(st.pend)} de este mes.`]}
+  if(st.plan>0&&st.pend===0)return['st-ok','✓','¡Pagaste todo lo de este mes!',`Te quedan ${fm(queda)} de tus ingresos.`];
+  if(queda<st.ing*0.1)return['st-warn','!','Vas al día, pero con poco margen',`Después de todos los pagos del mes te quedan ${fm(queda)}, menos del 10% de tus ingresos.`];
+  return['st-ok','✓','Vas al día','Tus ingresos cubren los pagos del mes y no tienes atrasos.']}
 function viewInicio(){
   const M=NOW<START?START:NOW,st=stats(M),lt=lateTotal(),queda=st.ing-st.plan,n=(window.nombrePerfil||'').trim().split(' ')[0];
   // estado del mes
-  let est;
-  if(lt>0)est=['st-bad','!','Tienes pagos atrasados',`Quedaron ${fm(lt)} sin pagar de meses anteriores. Los encuentras en Mes, en Pendientes de meses anteriores.`];
-  else if(!st.ing&&!st.plan)est=['st-neu','i','Empieza a llenar tus cuentas','Agrega tus ingresos y tus gastos para ver aquí cómo vas.'];
-  else if(queda<0)est=['st-warn','!','El mes viene ajustado',`Los pagos de este mes superan tus ingresos por ${fm(-queda)}.`];
-  else est=['st-ok','✓','Vas al día','Tus ingresos cubren los pagos del mes y no tienes atrasos.'];
+  const est=estadoMes(M,st,lt,queda);
   const pct=st.plan>0?Math.min(1,st.pag/st.plan):0;
   // por categoria
   const porCat=CATS.map(([k,t])=>[t,S.items.filter(i=>i.cat===k&&shown(i,M)).reduce((a,it)=>{const p=paid(it,M);return a+(p!=null?p:due(it,M))},0)]);
@@ -573,14 +599,18 @@ function viewInicio(){
   const pend=S.items.filter(i=>shown(i,M)&&paid(i,M)==null&&due(i,M)>0).sort((a,b)=>due(b,M)-due(a,M));
   const deu=S.items.filter(i=>i.type==='deuda'&&(i.total||0)>0&&saldo(i)>0).sort((a,b)=>saldo(b)-saldo(a));
   const CATN=Object.fromEntries(CATS);
-  const tip=TIPS[Math.floor(Date.now()/864e5)%TIPS.length];
+  const tip=consejoDe(M,st,lt,queda);
   const g=datosGrafica();
   return `<p class="dsaludo">Hola${n?', <b>'+esc(n)+'</b>':''}. Así van tus cuentas en ${mname(M)}.</p>
+  <div class="dconsejo" role="note"><span class="dbombillo" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/></svg></span>
+   <div><span class="dct">Consejo para ti</span><b>${tip[0]}</b><span class="dcx">${tip[1]}</span></div></div>
   <div class="dash">
+   <div class="dtiles">
    <div class="dcard dtile dhero"><span>Te queda este mes</span><b class="${queda<0?'neg':''}">${fm(queda)}</b><small>${st.ing?'de '+fm(st.ing)+' de ingresos, después de todos los pagos del mes':'Agrega tus ingresos para calcularlo'}</small></div>
    <div class="dcard dtile dt1"><span>Ingresos del mes</span><b>${fm(st.ing)}</b></div>
    <div class="dcard dtile dt1"><span>Pagos del mes</span><b>${fm(st.plan)}</b><small>${fm(st.pend)} por pagar</small></div>
    <div class="dcard dtile dt1"><span>Debes en total</span><b>${fm(debtTotal())}</b></div>
+   </div>
 
    <div class="dcard dchartc"><h2>Ingresos y pagos por mes <span class="sub">${g.length>1?'últimos '+g.length+' meses':''}</span></h2>
     ${g.length>1?`<div class="dleg"><span><i style="background:var(--s1)"></i>Ingresos</span><span><i style="background:var(--s2)"></i>Pagado</span></div>
@@ -599,16 +629,15 @@ function viewInicio(){
     </div>
    </div>
 
-   <div class="dcard dthird"><h2>Por pagar este mes <span class="sub">${pend.length}</span></h2>
+   <div class="dcard dhalf"><h2>Por pagar este mes <span class="sub">${pend.length}</span></h2>
     ${pend.length?`<ul class="dlist">${pend.slice(0,5).map(it=>`<li><div>${esc(it.name)}<div class="sub">${esc(CATN[it.cat]||'')}</div></div><span class="amt">${fm(due(it,M))}</span></li>`).join('')}</ul>`:'<p class="dvacio">Nada pendiente este mes.</p>'}
     ${pend.length?`<button class="dver" onclick="cur='${M}';go('mes')">${pend.length>5?'Ver los '+pend.length+' en Mes':'Ir a Mes'}</button>`:''}
    </div>
 
-   <div class="dcard dthird"><h2>Tus deudas <span class="sub">${deu.length}</span></h2>
+   <div class="dcard dhalf"><h2>Tus deudas <span class="sub">${deu.length}</span></h2>
     ${deu.length?`<ul class="dlist">${deu.slice(0,5).map(it=>{const p=Math.min(1,paidTotal(it)/it.total);return `<li><div>${esc(it.name)}<div class="sub">${Math.round(p*100)}% pagado</div></div><span class="amt">${fm(saldo(it))}</span><span class="dmeter" role="img" aria-label="${Math.round(p*100)}% pagado"><i style="width:${p*100}%"></i></span></li>`}).join('')}</ul>`:'<p class="dvacio">No tienes deudas registradas.</p>'}
    </div>
 
-   <div class="dcard dthird"><h2>Consejo del día</h2><p class="dtip2"><b>${tip[0]}</b>${tip[1]}</p></div>
   </div>`}
 function dibujarDash(){const box=document.getElementById('dchart');if(!box)return;
   const g=datosGrafica(),W=Math.max(280,box.clientWidth),H=230,L=58,R=8,T=22,B=28,pw=W-L-R,ph=H-T-B;
